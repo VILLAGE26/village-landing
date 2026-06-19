@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Village — Réglages & Notifications</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-pale-lavender: oklch(96% 0.022 290);
+    --bg-mauve-rose:    oklch(94% 0.038 340);
+    --bg-warm-peach:    oklch(96% 0.030 25);
+    --blob-pink:    oklch(82% 0.13 350);
+    --blob-lavender: oklch(83% 0.10 280);
+    --blob-cream:   oklch(91% 0.055 65);
+    --fg:        oklch(30% 0.025 320);
+    --fg-soft:   oklch(42% 0.022 320);
+    --muted:     oklch(55% 0.020 320);
+    --muted-2:   oklch(68% 0.015 320);
+    --accent:       oklch(56% 0.10 340);
+    --warn:         oklch(62% 0.13 35);
+    --warn-soft:    oklch(94% 0.05 35);
+    --ok:           oklch(60% 0.10 150);
+    --glass-bg:        rgba(255, 255, 255, 0.36);
+    --glass-bg-strong: rgba(255, 255, 255, 0.55);
+    --glass-bg-quiet:  rgba(255, 255, 255, 0.22);
+    --glass-border:    rgba(255, 255, 255, 0.7);
+    --glass-shadow:    0 8px 32px -10px rgba(80, 50, 90, 0.15), 0 2px 6px -2px rgba(80, 50, 90, 0.08);
+    --glass-blur:      blur(24px) saturate(170%);
+    --font-display: 'Instrument Serif', 'Iowan Old Style', 'Charter', 'New York', Georgia, serif;
+    --font-body:    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: var(--font-body); color: var(--fg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+  body { min-height: 100vh; display: grid; place-items: center; background: radial-gradient(at 30% 20%, oklch(94% 0.045 290) 0%, transparent 50%), radial-gradient(at 70% 80%, oklch(94% 0.050 25) 0%, transparent 50%), linear-gradient(180deg, oklch(96% 0.02 290) 0%, oklch(95% 0.025 340) 100%); padding: 40px 20px; }
+
+  /* Device chrome */
+  .device { position: relative; width: 390px; height: 844px; border-radius: 56px; background: #0e0a14; padding: 12px; box-shadow: 0 50px 100px -30px rgba(60, 30, 80, 0.4), 0 30px 60px -20px rgba(80, 40, 100, 0.25), 0 0 0 2px rgba(255,255,255,0.12) inset, 0 0 0 8px rgba(0,0,0,0.4); }
+  .device::before { content: ''; position: absolute; inset: 4px; border-radius: 52px; border: 1px solid rgba(255,255,255,0.06); pointer-events: none; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: radial-gradient(80% 60% at 20% 12%, var(--blob-lavender) 0%, transparent 60%), radial-gradient(70% 55% at 85% 30%, var(--blob-cream) 0%, transparent 60%), radial-gradient(95% 70% at 50% 100%, var(--blob-pink) 0%, transparent 65%), linear-gradient(180deg, var(--bg-pale-lavender) 0%, var(--bg-mauve-rose) 55%, var(--bg-warm-peach) 100%); isolation: isolate; }
+  .screen::before, .screen::after { content: ''; position: absolute; border-radius: 50%; filter: blur(60px); z-index: 0; pointer-events: none; animation: drift 18s ease-in-out infinite alternate; }
+  .screen::before { width: 280px; height: 280px; background: var(--blob-pink); opacity: 0.45; top: 30%; left: -80px; }
+  .screen::after { width: 320px; height: 320px; background: var(--blob-lavender); opacity: 0.4; bottom: 10%; right: -100px; animation-delay: -9s; }
+  @keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(20px, -30px) scale(1.08); } }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 120px; height: 35px; background: #000; border-radius: 20px; z-index: 60; }
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 54px; padding: 18px 32px 0; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 600; color: var(--fg); z-index: 55; letter-spacing: -0.01em; }
+  .status-right { display: flex; gap: 6px; align-items: center; }
+  .home-indicator { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: var(--fg); opacity: 0.45; border-radius: 3px; z-index: 60; }
+
+  .app { position: relative; z-index: 1; height: 100%; padding-top: 54px; padding-bottom: 100px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  .app::-webkit-scrollbar { display: none; }
+
+  .header { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px 4px; }
+  .icon-btn { width: 44px; height: 44px; border: none; background: var(--glass-bg-quiet); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-radius: 14px; display: grid; place-items: center; color: var(--fg-soft); cursor: pointer; border: 1px solid rgba(255,255,255,0.5); transition: background 200ms; }
+  .icon-btn:hover { background: var(--glass-bg); }
+  .icon-btn.active { background: rgba(255,255,255,0.7); color: var(--fg); }
+  .brand { display: flex; align-items: baseline; gap: 8px; flex: 1; justify-content: center; }
+  .brand-mark { font-family: var(--font-display); font-style: italic; font-size: 22px; line-height: 1; color: var(--fg); letter-spacing: -0.01em; }
+  .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+  .header-actions { display: flex; gap: 8px; }
+  .has-dot { position: relative; }
+  .has-dot::after { content: ''; position: absolute; top: 11px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(255,255,255,0.7); }
+  .has-count { position: relative; }
+  .has-count .count-bubble { position: absolute; top: 7px; right: 7px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: white; font-size: 9.5px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(255,255,255,0.7); }
+
+  /* Page head */
+  .page-head { padding: 22px 26px 18px; }
+  .page-title { font-family: var(--font-display); font-size: 40px; line-height: 0.95; color: var(--fg); letter-spacing: -0.015em; font-weight: 400; }
+  .page-title em { font-style: italic; }
+  .page-sub { font-size: 13px; color: var(--muted); margin-top: 6px; font-family: var(--font-display); font-style: italic; }
+
+  /* ─────────────── Réglages cards ─────────────── */
+  .rg-section { margin: 0 22px 14px; padding: 18px 18px 16px; background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); border-radius: 22px; box-shadow: var(--glass-shadow); }
+  .rg-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .rg-head-icon { width: 26px; height: 26px; border-radius: 8px; background: rgba(255,255,255,0.55); display: grid; place-items: center; color: var(--fg-soft); flex-shrink: 0; }
+  .rg-head-title { font-size: 13.5px; font-weight: 600; color: var(--fg); letter-spacing: -0.005em; }
+  .rg-head-extra { margin-left: auto; font-size: 10.5px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.55); color: var(--muted); font-weight: 500; letter-spacing: 0.02em; }
+
+  /* Profil utilisateur card */
+  .rg-profile { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 12px; padding: 6px 0; }
+  .rg-avatar { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, oklch(78% 0.10 320), oklch(64% 0.14 340)); display: grid; place-items: center; color: white; font-weight: 700; font-size: 16px; letter-spacing: 0.02em; }
+  .rg-profile-info { min-width: 0; }
+  .rg-profile-email { font-size: 13.5px; font-weight: 600; color: var(--fg); letter-spacing: -0.005em; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rg-profile-action { font-size: 12px; color: var(--accent); margin-top: 3px; display: inline-flex; align-items: center; gap: 3px; font-weight: 500; }
+  .rg-profile-edit { width: 32px; height: 32px; border: none; background: rgba(255,255,255,0.5); border-radius: 10px; color: var(--muted); display: grid; place-items: center; cursor: pointer; }
+  .rg-profile-edit:hover { background: rgba(255,255,255,0.8); color: var(--fg); }
+
+  /* Icon picker */
+  .rg-sub { font-size: 11.5px; color: var(--muted); margin: -6px 0 14px; line-height: 1.4; }
+  .icon-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .icon-option { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px 6px; background: transparent; border: 1.6px solid transparent; border-radius: 16px; cursor: pointer; transition: all 200ms; }
+  .icon-option:hover { background: rgba(255,255,255,0.4); }
+  .icon-option.active { background: oklch(96% 0.04 150 / 0.5); border-color: oklch(72% 0.10 150); }
+  .icon-thumb { position: relative; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; box-shadow: 0 4px 12px -4px rgba(80,50,90,0.20), inset 0 0 0 1px rgba(255,255,255,0.20); transition: transform 200ms; }
+  .icon-option:hover .icon-thumb { transform: scale(1.04); }
+  .icon-thumb.sage   { background: linear-gradient(135deg, oklch(86% 0.05 145), oklch(74% 0.08 142)); }
+  .icon-thumb.nuit   { background: linear-gradient(135deg, oklch(18% 0.02 280), oklch(12% 0.02 270)); }
+  .icon-thumb.eclat  { background: linear-gradient(135deg, oklch(72% 0.18 30), oklch(60% 0.22 20)); }
+  .icon-thumb.ivoire { background: linear-gradient(135deg, oklch(94% 0.02 80), oklch(86% 0.04 70)); }
+  .icon-thumb.nuit svg, .icon-thumb.eclat svg { color: white; }
+  .icon-thumb.sage svg { color: oklch(28% 0.06 145); }
+  .icon-thumb.ivoire svg { color: oklch(40% 0.08 140); }
+  .icon-check { position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; border-radius: 50%; background: oklch(72% 0.10 150); color: white; display: grid; place-items: center; opacity: 0; transform: scale(0.5); transition: all 220ms cubic-bezier(0.34, 1.6, 0.64, 1); box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+  .icon-option.active .icon-check { opacity: 1; transform: scale(1); }
+  .icon-name { font-size: 11.5px; color: var(--fg); font-weight: 500; letter-spacing: -0.005em; }
+  .icon-option.active .icon-name { color: oklch(38% 0.09 150); font-weight: 600; }
+
+  /* Toggle rows */
+  .rg-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid rgba(150, 110, 140, 0.10); }
+  .rg-row:first-child { border-top: none; padding-top: 4px; }
+  .rg-row-text { min-width: 0; }
+  .rg-row-label { font-size: 14px; font-weight: 500; color: var(--fg); letter-spacing: -0.005em; }
+  .rg-row-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+
+  .toggle { position: relative; width: 44px; height: 26px; border-radius: 999px; background: rgba(150, 110, 140, 0.20); border: none; cursor: pointer; transition: background 220ms; flex-shrink: 0; }
+  .toggle::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.15); transition: transform 220ms cubic-bezier(0.34, 1.6, 0.64, 1); }
+  .toggle.on { background: oklch(72% 0.10 150); }
+  .toggle.on::after { transform: translateX(18px); }
+  .toggle.disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .coming-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; padding: 3px 8px; border-radius: 999px; background: oklch(93% 0.025 280); color: oklch(50% 0.08 280); font-weight: 600; letter-spacing: 0.02em; margin-top: 8px; }
+  .coming-pill::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  /* À propos */
+  .rg-meta-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-top: 1px solid rgba(150, 110, 140, 0.10); cursor: pointer; transition: padding-left 200ms; }
+  .rg-meta-row:first-of-type { border-top: none; padding-top: 4px; }
+  .rg-meta-row.read-only { cursor: default; }
+  .rg-meta-row:hover:not(.read-only) { padding-left: 2px; }
+  .rg-meta-label { font-size: 14px; color: var(--fg); font-weight: 500; letter-spacing: -0.005em; }
+  .rg-meta-value { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rg-meta-row svg { color: var(--muted-2); }
+
+  /* ─────────────── Notifications drawer (right) ─────────────── */
+  .notif-backdrop { position: absolute; inset: 0; background: rgba(30, 14, 40, 0.30); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 70; opacity: 0; pointer-events: none; transition: opacity 280ms ease; border-radius: 44px; }
+  .notif-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .notif-panel { position: absolute; top: 0; bottom: 0; right: 0; width: 332px; z-index: 80; background: rgba(252, 248, 244, 0.95); backdrop-filter: blur(40px) saturate(180%); -webkit-backdrop-filter: blur(40px) saturate(180%); border-top-right-radius: 44px; border-bottom-right-radius: 44px; box-shadow: -8px 0 30px -8px rgba(60, 30, 80, 0.20); transform: translateX(105%); transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; padding: 64px 0 16px; }
+  .notif-panel.open { transform: translateX(0); }
+
+  .notif-head { padding: 6px 20px 12px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(150, 110, 140, 0.10); }
+  .notif-title { font-family: var(--font-display); font-size: 26px; color: var(--fg); letter-spacing: -0.01em; line-height: 1; }
+  .notif-title em { font-style: italic; }
+  .notif-count { font-size: 10.5px; padding: 3px 8px; border-radius: 999px; background: var(--accent); color: white; font-weight: 700; margin-left: 4px; min-width: 22px; text-align: center; }
+  .notif-actions { margin-left: auto; display: flex; gap: 6px; }
+  .notif-close { width: 32px; height: 32px; border: none; background: rgba(80,50,90,0.08); color: var(--fg-soft); border-radius: 10px; display: grid; place-items: center; cursor: pointer; }
+  .notif-close:hover { background: rgba(80,50,90,0.14); }
+  .mark-all { padding: 6px 12px; border-radius: 999px; border: none; background: rgba(80,50,90,0.06); color: var(--fg-soft); font-size: 11.5px; font-weight: 500; cursor: pointer; font-family: var(--font-body); }
+  .mark-all:hover { background: rgba(80,50,90,0.12); color: var(--fg); }
+
+  .notif-tabs { display: flex; gap: 4px; padding: 12px 20px 10px; }
+  .notif-tab { flex: 1; padding: 7px 8px; border: none; background: transparent; border-radius: 10px; font-family: var(--font-body); font-size: 11.5px; font-weight: 600; color: var(--muted); cursor: pointer; letter-spacing: 0.01em; transition: all 200ms; }
+  .notif-tab.active { background: var(--fg); color: white; }
+  .notif-tab .num { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(150,110,140,0.18); color: var(--fg-soft); margin-left: 4px; font-weight: 700; }
+  .notif-tab.active .num { background: rgba(255,255,255,0.22); color: white; }
+
+  .notif-list { flex: 1; overflow-y: auto; padding: 6px 14px 14px; scrollbar-width: thin; scrollbar-color: rgba(80,50,90,0.18) transparent; }
+  .notif-list::-webkit-scrollbar { width: 4px; }
+  .notif-list::-webkit-scrollbar-thumb { background: rgba(80,50,90,0.18); border-radius: 4px; }
+
+  .notif-group { padding: 8px 6px 4px; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .notif-item { position: relative; display: grid; grid-template-columns: 32px 1fr; gap: 10px; padding: 11px 12px 11px 14px; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.7); border-radius: 14px; margin-bottom: 6px; cursor: pointer; transition: background 200ms, transform 200ms; }
+  .notif-item:hover { background: rgba(255,255,255,0.85); transform: translateY(-1px); }
+  .notif-item.urgent { background: oklch(96% 0.03 25 / 0.7); border-color: oklch(88% 0.06 25); }
+  .notif-item.read { background: rgba(255,255,255,0.32); opacity: 0.75; }
+  .notif-item.read:hover { opacity: 1; }
+  .notif-item .dot-unread { position: absolute; left: 6px; top: 18px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .notif-item.read .dot-unread { display: none; }
+  .notif-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; color: var(--fg); margin-top: 1px; }
+  .notif-icon svg { width: 16px; height: 16px; }
+  .notif-item[data-agent="aristote"] .notif-icon { background: oklch(84% 0.04 280); color: oklch(35% 0.08 280); }
+  .notif-item[data-agent="remi"]     .notif-icon { background: oklch(88% 0.05 130); color: oklch(36% 0.08 140); }
+  .notif-item[data-agent="fran"]     .notif-icon { background: oklch(88% 0.05 50);  color: oklch(36% 0.08 40); }
+  .notif-item[data-agent="alfred"]   .notif-icon { background: oklch(88% 0.05 70);  color: oklch(36% 0.09 60); }
+  .notif-item[data-agent="meredith"] .notif-icon { background: oklch(88% 0.07 25);  color: oklch(40% 0.12 25); }
+
+  .notif-body { min-width: 0; }
+  .notif-head-line { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+  .notif-agent { font-size: 11px; font-weight: 600; color: var(--fg-soft); letter-spacing: -0.005em; }
+  .notif-time { font-size: 10.5px; color: var(--muted-2); margin-left: auto; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+  .notif-text { font-size: 13px; line-height: 1.35; color: var(--fg); text-wrap: pretty; }
+  .notif-text strong { font-weight: 600; }
+  .notif-cta { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; font-size: 11.5px; color: var(--accent); font-weight: 600; }
+
+  .notif-empty { padding: 50px 30px; text-align: center; }
+  .notif-empty-art { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: oklch(94% 0.05 150); display: grid; place-items: center; color: oklch(45% 0.13 150); }
+  .notif-empty-title { font-family: var(--font-display); font-size: 22px; color: var(--fg-soft); font-style: italic; letter-spacing: -0.005em; margin-bottom: 4px; }
+  .notif-empty-sub { font-size: 12.5px; color: var(--muted); }
+
+  /* Tabbar */
+  .tabbar { position: absolute; left: 12px; right: 12px; bottom: 24px; height: 70px; background: var(--glass-bg-strong); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-border); border-radius: 28px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 8px; box-shadow: 0 -2px 10px rgba(80, 50, 90, 0.08), 0 10px 30px -10px rgba(80, 50, 90, 0.15); z-index: 20; }
+  .tab { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--muted-2); cursor: pointer; font-family: var(--font-body); font-size: 10.5px; font-weight: 500; padding: 0; height: 100%; transition: color 200ms; min-height: 44px; }
+  .tab.active { color: var(--accent); }
+  .tab.active .tab-icon-wrap { background: rgba(150, 80, 110, 0.10); }
+  .tab-icon-wrap { width: 38px; height: 26px; border-radius: 999px; display: grid; place-items: center; transition: background 200ms; }
+  .bottom-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: linear-gradient(180deg, transparent 0%, oklch(94% 0.035 25 / 0.4) 60%, oklch(94% 0.04 25 / 0.7) 100%); pointer-events: none; z-index: 5; }
+
+  /* Toast */
+  .toast { position: absolute; left: 50%; bottom: 110px; transform: translate(-50%, 20px); background: var(--fg); color: white; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 500; box-shadow: 0 10px 30px -8px rgba(0,0,0,0.3); z-index: 90; opacity: 0; pointer-events: none; transition: all 300ms cubic-bezier(0.22, 1, 0.36, 1); white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="screen">
+    <div class="island"></div>
+    <div class="status" aria-hidden="true">
+      <span>17:19</span>
+      <span class="status-right">
+        <svg width="18" height="11" viewBox="0 0 18 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.6"/><rect x="5" y="5" width="3" height="6" rx="0.6"/><rect x="10" y="2" width="3" height="9" rx="0.6"/><rect x="15" y="0" width="3" height="11" rx="0.6"/></svg>
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 11.2a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/><path d="M3.6 7.2a7 7 0 0 1 9.8 0l-1.3 1.4a5 5 0 0 0-7.2 0L3.6 7.2z"/><path d="M.6 4.4a11 11 0 0 1 15.8 0L15.1 5.8a9 9 0 0 0-13.2 0L.6 4.4z"/></svg>
+        <svg width="27" height="12" viewBox="0 0 27 12" fill="none"><rect x="0.5" y="0.5" width="23" height="11" rx="3" stroke="currentColor" stroke-opacity="0.55"/><rect x="2" y="2" width="20" height="8" rx="1.6" fill="currentColor"/><rect x="24" y="4" width="2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.55"/></svg>
+      </span>
+    </div>
+
+    <div class="app">
+      <div class="header">
+        <button class="icon-btn" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <div class="brand"><span class="brand-mark">Village</span><span class="brand-sub">Famille B13</span></div>
+        <div class="header-actions">
+          <button class="icon-btn has-count" id="bell-btn" aria-label="Notifications">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2.5a4 4 0 0 0-4 4v2.3c0 .6-.2 1.2-.5 1.7L3.4 12h11.2l-1.1-1.5c-.3-.5-.5-1.1-.5-1.7V6.5a4 4 0 0 0-4-4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 14.2a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <span class="count-bubble" id="bell-count">3</span>
+          </button>
+          <button class="icon-btn active" aria-label="Réglages"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="2.2" stroke="currentColor" stroke-width="1.4"/><path d="M14.5 9a5.4 5.4 0 0 0-.08-.92l1.45-1.1-1.5-2.6-1.7.6a5.5 5.5 0 0 0-1.6-.93L10.8 2.3h-3l-.27 1.75c-.6.22-1.13.53-1.6.93l-1.7-.6-1.5 2.6 1.45 1.1A5.4 5.4 0 0 0 3.5 9c0 .31.03.62.08.92l-1.45 1.1 1.5 2.6 1.7-.6c.47.4 1 .7 1.6.93l.27 1.75h3l.27-1.75c.6-.22 1.13-.53 1.6-.93l1.7.6 1.5-2.6-1.45-1.1c.05-.3.08-.61.08-.92z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" fill="none"/></svg></button>
+        </div>
+      </div>
+
+      <div class="page-head">
+        <h1 class="page-title"><em>Réglages</em></h1>
+        <div class="page-sub">personnalisez votre expérience</div>
+      </div>
+
+      <!-- Profil utilisateur -->
+      <section class="rg-section">
+        <div class="rg-head">
+          <span class="rg-head-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M2 12c1-2 2.8-3 5-3s4 1 5 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+          <span class="rg-head-title">Profil utilisateur</span>
+        </div>
+        <div class="rg-profile">
+          <div class="rg-avatar">SG</div>
+          <div class="rg-profile-info">
+            <div class="rg-profile-email">sophie.charlotte.genin@gmail.com</div>
+            <div class="rg-profile-action">Modifier le profil <svg width="11" height="11" viewBox="0 0 12 12" fill="none"><path d="M4.5 2.5l4 3.5-4 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <button class="rg-profile-edit" aria-label="Éditer">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 11.5L9.5 4l2 2L4 13.5H2v-2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- Icon picker -->
+      <section class="rg-section">
+        <div class="rg-head">
+          <span class="rg-head-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="2" y="2" width="10" height="10" rx="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 8L7 5.5L9 8" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+          <span class="rg-head-title">Icône de l'application</span>
+        </div>
+        <div class="rg-sub">choisissez le thème d'icône pour votre écran d'accueil</div>
+
+        <div class="icon-picker" id="icon-picker">
+          <button class="icon-option active" data-icon="sage">
+            <div class="icon-thumb sage">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3l-7 11h4v6h6v-6h4L14 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="currentColor" fill-opacity="0.15"/></svg>
+              <span class="icon-check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+            <span class="icon-name">Sage</span>
+          </button>
+          <button class="icon-option" data-icon="nuit">
+            <div class="icon-thumb nuit">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3l-7 11h4v6h6v-6h4L14 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="currentColor" fill-opacity="0.20"/></svg>
+              <span class="icon-check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+            <span class="icon-name">Nuit</span>
+          </button>
+          <button class="icon-option" data-icon="eclat">
+            <div class="icon-thumb eclat">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3l-7 11h4v6h6v-6h4L14 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="currentColor" fill-opacity="0.20"/></svg>
+              <span class="icon-check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+            <span class="icon-name">Éclat</span>
+          </button>
+          <button class="icon-option" data-icon="ivoire">
+            <div class="icon-thumb ivoire">
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M14 3l-7 11h4v6h6v-6h4L14 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="currentColor" fill-opacity="0.20"/></svg>
+              <span class="icon-check"><svg width="10" height="10" viewBox="0 0 10 10" fill="none"><path d="M2 5l2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </div>
+            <span class="icon-name">Ivoire</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Notifications -->
+      <section class="rg-section">
+        <div class="rg-head">
+          <span class="rg-head-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5a3 3 0 0 0-3 3v2c0 .5-.2 1-.5 1.4L3 9h8l-.5-1.1A2 2 0 0 1 10 6.5v-2a3 3 0 0 0-3-3z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 11a1.5 1.5 0 0 0 3 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+          <span class="rg-head-title">Notifications</span>
+        </div>
+
+        <div class="rg-row">
+          <div class="rg-row-text">
+            <div class="rg-row-label">Notifications push</div>
+            <div class="rg-row-sub">recevoir les alertes des agents sur votre téléphone</div>
+          </div>
+          <button class="toggle on" id="push-toggle" aria-label="Notifications push"></button>
+        </div>
+
+        <div class="rg-row">
+          <div class="rg-row-text">
+            <div class="rg-row-label">Notifications email</div>
+            <div class="rg-row-sub">résumé hebdomadaire et alertes prioritaires</div>
+          </div>
+          <button class="toggle disabled" id="email-toggle" aria-label="Notifications email" disabled></button>
+        </div>
+
+        <span class="coming-pill">bientôt disponible</span>
+      </section>
+
+      <!-- À propos -->
+      <section class="rg-section">
+        <div class="rg-head">
+          <span class="rg-head-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="4.5" r="0.7" fill="currentColor"/><path d="M7 6.5v4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+          <span class="rg-head-title">À propos</span>
+          <span class="rg-head-extra">v0.1.0</span>
+        </div>
+
+        <div class="rg-meta-row read-only">
+          <span class="rg-meta-label">Version</span>
+          <span class="rg-meta-value">Village 0.1.0 · build 2026.05</span>
+        </div>
+        <div class="rg-meta-row">
+          <span class="rg-meta-label">Politique de confidentialité</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M5 3l4 3-4 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="rg-meta-row">
+          <span class="rg-meta-label">Conditions d'utilisation</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M5 3l4 3-4 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="rg-meta-row">
+          <span class="rg-meta-label">Contact support</span>
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M5 3l4 3-4 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </section>
+
+      <div style="height: 30px;"></div>
+    </div>
+
+    <!-- ─────────── Notifications panel ─────────── -->
+    <div class="notif-backdrop" id="notif-backdrop"></div>
+    <aside class="notif-panel" id="notif-panel" role="dialog" aria-label="Notifications">
+      <div class="notif-head">
+        <h2 class="notif-title"><em>Notifications</em></h2>
+        <span class="notif-count" id="notif-count-badge">3</span>
+        <div class="notif-actions">
+          <button class="mark-all" id="mark-all">Tout lire</button>
+          <button class="notif-close" id="close-notif" aria-label="Fermer">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="notif-tabs" id="notif-tabs">
+        <button class="notif-tab active" data-tab="all">Toutes <span class="num" id="tab-count-all">5</span></button>
+        <button class="notif-tab" data-tab="unread">Non lues <span class="num" id="tab-count-unread">3</span></button>
+        <button class="notif-tab" data-tab="urgent">Urgent <span class="num" id="tab-count-urgent">1</span></button>
+      </div>
+
+      <div class="notif-list" id="notif-list"></div>
+    </aside>
+
+    <div class="toast" id="toast">—</div>
+
+    <div class="bottom-fade" aria-hidden="true"></div>
+    <nav class="tabbar" aria-label="Navigation principale">
+      <button class="tab"><span class="tab-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 4l7 5.5V16a1 1 0 0 1-1 1h-3v-5H7v5H4a1 1 0 0 1-1-1V9.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><span>Accueil</span></button>
+      <button class="tab"><span class="tab-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="4" y="3.5" width="12" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 9l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Tâches</span></button>
+      <button class="tab"><span class="tab-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="4.5" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 8h14M7 3v3M13 3v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span>Calendrier</span></button>
+      <button class="tab"><span class="tab-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 11h3l2-6 4 10 2-4h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Activité</span></button>
+    </nav>
+
+    <div class="home-indicator"></div>
+  </div>
+</div>
+
+<script>
+  // ───────── Notifications data ─────────
+  const AGENT_ICONS = {
+    alfred:   '<svg viewBox="0 0 20 20" fill="none"><path d="M11.5 5.5a3 3 0 0 0-4 4l-5 5 1.5 1.5 5-5a3 3 0 0 0 4-4l-2 2-1.5-1.5 2-2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    fran:     '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="11" r="6" stroke="currentColor" stroke-width="1.5"/><circle cx="4.5" cy="6" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="15.5" cy="6" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="10" r="0.8" fill="currentColor"/><circle cx="12" cy="10" r="0.8" fill="currentColor"/><path d="M8 13c.6.5 1.3.7 2 .7s1.4-.2 2-.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    remi:     '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M4 4l3 3M16 4l-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    aristote: '<svg viewBox="0 0 20 20" fill="none"><path d="M3 7.5l7-3 7 3-7 3-7-3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 9v3.5c0 1 1.8 2 4 2s4-1 4-2V9" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 7.5V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    meredith: '<svg viewBox="0 0 20 20" fill="none"><path d="M10 16.5s-6-3.5-6-8a3.5 3.5 0 0 1 6-2.5A3.5 3.5 0 0 1 16 8.5c0 4.5-6 8-6 8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 9.5h2l1-2 1 3 1-1.5h1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  };
+  const AGENT_NAMES = { alfred:'Alfred', fran:'Fran', remi:'Rémi', aristote:'Aristote', meredith:'Meredith' };
+
+  const NOTIFS = [
+    { id:'n1', group:'urgent', agent:'meredith', time:"17h00",  read:false, urgent:true,
+      text:"<strong>Vaccin Adi en retard de 5 jours.</strong> Je peux bloquer un créneau chez le Dr Lemaire — voulez-vous que je le fasse ?",
+      cta:"Voir la tâche" },
+    { id:'n2', group:'today',  agent:'aristote', time:"15h32",  read:false,
+      text:"<strong>Conseil de classe de Deli</strong> demain à 9h — pensez à apporter le carnet de liaison.",
+      cta:"Ouvrir l'événement" },
+    { id:'n3', group:'today',  agent:'fran',     time:"12h10",  read:false,
+      text:"J'ai trouvé une <strong>baby-sitter</strong> pour samedi soir — Léa, disponible 19h30 → 23h30. Confirmation par SMS.",
+      cta:"Voir le contact" },
+    { id:'n4', group:'earlier', agent:'remi',    time:"hier",   read:true,
+      text:"<strong>Plan repas validé</strong> pour la semaine du 11 mai — 5 dîners équilibrés.",
+      cta:"" },
+    { id:'n5', group:'earlier', agent:'alfred',  time:"15 mai", read:true,
+      text:"Sinistre <strong>Nunu</strong> déclaré à l'assurance animaux. Réponse attendue sous 5 jours.",
+      cta:"" },
+  ];
+
+  const GROUP_LABELS = { urgent: '⚠ Urgent', today: "Aujourd'hui", earlier: 'Plus tôt' };
+
+  let activeTab = 'all';
+  const listEl = document.getElementById('notif-list');
+
+  function visibleNotifs() {
+    return NOTIFS.filter(n => {
+      if (activeTab === 'unread') return !n.read;
+      if (activeTab === 'urgent') return n.urgent;
+      return true;
+    });
+  }
+
+  function renderNotifs() {
+    const visible = visibleNotifs();
+
+    // Counts
+    document.getElementById('tab-count-all').textContent = NOTIFS.length;
+    document.getElementById('tab-count-unread').textContent = NOTIFS.filter(n => !n.read).length;
+    document.getElementById('tab-count-urgent').textContent = NOTIFS.filter(n => n.urgent).length;
+    const unread = NOTIFS.filter(n => !n.read).length;
+    document.getElementById('notif-count-badge').textContent = unread;
+    document.getElementById('bell-count').textContent = unread;
+    document.getElementById('bell-count').style.display = unread === 0 ? 'none' : '';
+
+    if (visible.length === 0) {
+      listEl.innerHTML = `
+        <div class="notif-empty">
+          <div class="notif-empty-art">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none"><path d="M6 14l5 5 11-11" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="notif-empty-title">aucune alerte urgente</div>
+          <div class="notif-empty-sub">tout est sous contrôle</div>
+        </div>`;
+      return;
+    }
+
+    // Group
+    const groups = {};
+    visible.forEach(n => { (groups[n.group] = groups[n.group] || []).push(n); });
+
+    let html = '';
+    ['urgent', 'today', 'earlier'].forEach(g => {
+      if (!groups[g]) return;
+      html += `<div class="notif-group">${GROUP_LABELS[g]}</div>`;
+      html += groups[g].map(n => `
+        <article class="notif-item ${n.urgent ? 'urgent' : ''} ${n.read ? 'read' : ''}" data-id="${n.id}" data-agent="${n.agent}">
+          <span class="dot-unread"></span>
+          <span class="notif-icon">${AGENT_ICONS[n.agent]}</span>
+          <div class="notif-body">
+            <div class="notif-head-line">
+              <span class="notif-agent">${AGENT_NAMES[n.agent]}</span>
+              <span class="notif-time">${n.time}</span>
+            </div>
+            <div class="notif-text">${n.text}</div>
+            ${n.cta ? `<div class="notif-cta">${n.cta}<svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M4 2l3 3-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>` : ''}
+          </div>
+        </article>
+      `).join('');
+    });
+    listEl.innerHTML = html;
+
+    // Wire taps → mark read
+    listEl.querySelectorAll('.notif-item').forEach(it => {
+      it.addEventListener('click', () => {
+        const n = NOTIFS.find(x => x.id === it.dataset.id);
+        if (n && !n.read) {
+          n.read = true;
+          renderNotifs();
+        }
+      });
+    });
+  }
+  renderNotifs();
+
+  // Tabs
+  document.getElementById('notif-tabs').addEventListener('click', (e) => {
+    const t = e.target.closest('.notif-tab');
+    if (!t) return;
+    document.querySelectorAll('.notif-tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    activeTab = t.dataset.tab;
+    renderNotifs();
+  });
+
+  // Mark all
+  document.getElementById('mark-all').addEventListener('click', () => {
+    NOTIFS.forEach(n => n.read = true);
+    renderNotifs();
+    showToast('Tout marqué comme lu');
+  });
+
+  // Open / close
+  const panel = document.getElementById('notif-panel');
+  const backdrop = document.getElementById('notif-backdrop');
+  function openNotif() { panel.classList.add('open'); backdrop.classList.add('open'); }
+  function closeNotif() { panel.classList.remove('open'); backdrop.classList.remove('open'); }
+  document.getElementById('bell-btn').addEventListener('click', openNotif);
+  document.getElementById('close-notif').addEventListener('click', closeNotif);
+  backdrop.addEventListener('click', closeNotif);
+
+  // ───────── Icon picker ─────────
+  document.getElementById('icon-picker').addEventListener('click', (e) => {
+    const opt = e.target.closest('.icon-option');
+    if (!opt) return;
+    document.querySelectorAll('.icon-option').forEach(o => o.classList.remove('active'));
+    opt.classList.add('active');
+    showToast(`Icône · ${opt.querySelector('.icon-name').textContent}`);
+  });
+
+  // ───────── Toggle ─────────
+  document.getElementById('push-toggle').addEventListener('click', (e) => {
+    e.currentTarget.classList.toggle('on');
+    showToast(e.currentTarget.classList.contains('on') ? 'Notifications push activées' : 'Notifications push désactivées');
+  });
+  // Email toggle is disabled (coming soon) — no click
+
+  // ───────── Toast ─────────
+  let toastTimer;
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  // Tab switching (visual)
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+  }));
+
+  // Auto-open notifications panel after load so the design is immediately visible
+  setTimeout(openNotif, 500);
+</script>
+</body>
+</html>

@@ -23,6 +23,14 @@ Reproduire fidèlement la maquette « Village Landing.html » (app d'aide à la 
 - Fluidité « Solance »: défilement lissé Lenis + reveals au scroll + animations existantes (halos, anneaux, bob).
 - Fix infra: `craco.config.js` patché pour compat webpack-dev-server v5 (conversion `onBefore/AfterSetupMiddleware` → `setupMiddlewares`, `https` → `server`).
 
+## V2 — DA "Foyer serein" (2026-06-19) — route `/v2`
+- Nouvelle direction artistique propre, ancrée dans la VRAIE DA de l'app (DESIGN-MANIFEST.md fourni): glassmorphism pastel, fonds multi-radiaux + blobs, Instrust Serif italic, logo hutte sauge, teintes par agent.
+- Routing ajouté dans `App.js` (react-router): `/` = V1 intacte, `/v2` = V2. V1 non modifiée.
+- Mécanique scroll signature: **rail horizontal épinglé (sticky + framer-motion useScroll/useTransform)** qui fait défiler les 5 compagnons; header/dots/teinte de fond se synchronisent à l'agent actif; chaque panneau montre l'écran réel de l'app (iframe) + bénéfices issus des features réelles.
+- Sections: hero (écran Menu réel), bande "charge mentale", intro compagnons, rail agents, écosystème (Calendrier/Tâches/Activité réels), 3 temps, esprit village, CTA final, footer. Textes FR (réutilisés + nouveaux).
+- Fichiers app servis depuis `public/village/` (menu/calendrier/activite/taches.html statiques + 5 écrans agents). `src/pages/VillageV2.js`, `src/styles/v2.css`.
+- Fix sticky: `overflow-x: clip` sur `.v2-root` + override `body.overflowX` (le CSS V1 global cassait `position: sticky`).
+
 ## Backlog / Next
 - P1: Vérifier le rendu mobile réel (<860px) — la maquette stack les colonnes; à valider sur device.
 - P2: Rendre les CTA « Créer mon Village » fonctionnels (waitlist/lead capture) si un backend est souhaité plus tard.

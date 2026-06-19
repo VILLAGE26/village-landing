@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Village — Menu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-pale-lavender: oklch(96% 0.022 290);
+    --bg-mauve-rose:    oklch(94% 0.038 340);
+    --bg-warm-peach:    oklch(96% 0.030 25);
+    --blob-pink:    oklch(82% 0.13 350);
+    --blob-lavender: oklch(83% 0.10 280);
+    --blob-cream:   oklch(91% 0.055 65);
+    --fg:        oklch(30% 0.025 320);
+    --fg-soft:   oklch(42% 0.022 320);
+    --muted:     oklch(55% 0.020 320);
+    --muted-2:   oklch(68% 0.015 320);
+    --accent:       oklch(56% 0.10 340);
+    --danger:       oklch(52% 0.16 25);
+    --danger-soft: oklch(95% 0.04 25);
+    --glass-bg:        rgba(255, 255, 255, 0.36);
+    --glass-bg-strong: rgba(255, 255, 255, 0.55);
+    --glass-bg-quiet:  rgba(255, 255, 255, 0.22);
+    --glass-border:    rgba(255, 255, 255, 0.7);
+    --glass-shadow:    0 8px 32px -10px rgba(80, 50, 90, 0.15), 0 2px 6px -2px rgba(80, 50, 90, 0.08);
+    --glass-blur:      blur(24px) saturate(170%);
+    --font-display: 'Instrument Serif', 'Iowan Old Style', 'Charter', 'New York', Georgia, serif;
+    --font-body:    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: var(--font-body); color: var(--fg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+  body { min-height: 100vh; display: grid; place-items: center; background: radial-gradient(at 30% 20%, oklch(94% 0.045 290) 0%, transparent 50%), radial-gradient(at 70% 80%, oklch(94% 0.050 25) 0%, transparent 50%), linear-gradient(180deg, oklch(96% 0.02 290) 0%, oklch(95% 0.025 340) 100%); padding: 40px 20px; }
+
+  /* Device chrome */
+  .device { position: relative; width: 390px; height: 844px; border-radius: 56px; background: #0e0a14; padding: 12px; box-shadow: 0 50px 100px -30px rgba(60, 30, 80, 0.4), 0 30px 60px -20px rgba(80, 40, 100, 0.25), 0 0 0 2px rgba(255,255,255,0.12) inset, 0 0 0 8px rgba(0,0,0,0.4); }
+  .device::before { content: ''; position: absolute; inset: 4px; border-radius: 52px; border: 1px solid rgba(255,255,255,0.06); pointer-events: none; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: radial-gradient(80% 60% at 20% 12%, var(--blob-lavender) 0%, transparent 60%), radial-gradient(70% 55% at 85% 30%, var(--blob-cream) 0%, transparent 60%), radial-gradient(95% 70% at 50% 100%, var(--blob-pink) 0%, transparent 65%), linear-gradient(180deg, var(--bg-pale-lavender) 0%, var(--bg-mauve-rose) 55%, var(--bg-warm-peach) 100%); isolation: isolate; }
+  .screen::before, .screen::after { content: ''; position: absolute; border-radius: 50%; filter: blur(60px); z-index: 0; pointer-events: none; animation: drift 18s ease-in-out infinite alternate; }
+  .screen::before { width: 280px; height: 280px; background: var(--blob-pink); opacity: 0.45; top: 30%; left: -80px; }
+  .screen::after { width: 320px; height: 320px; background: var(--blob-lavender); opacity: 0.4; bottom: 10%; right: -100px; animation-delay: -9s; }
+  @keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(20px, -30px) scale(1.08); } }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 120px; height: 35px; background: #000; border-radius: 20px; z-index: 60; }
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 54px; padding: 18px 32px 0; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 600; color: var(--fg); z-index: 55; letter-spacing: -0.01em; }
+  .status-right { display: flex; gap: 6px; align-items: center; }
+  .home-indicator { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: var(--fg); opacity: 0.45; border-radius: 3px; z-index: 60; }
+
+  .app { position: relative; z-index: 1; height: 100%; padding-top: 54px; padding-bottom: 100px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  .app::-webkit-scrollbar { display: none; }
+
+  .header { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px 4px; }
+  .icon-btn { width: 44px; height: 44px; border: none; background: var(--glass-bg-quiet); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-radius: 14px; display: grid; place-items: center; color: var(--fg-soft); cursor: pointer; border: 1px solid rgba(255,255,255,0.5); transition: background 200ms; }
+  .icon-btn:hover { background: var(--glass-bg); }
+  .brand { display: flex; align-items: baseline; gap: 8px; flex: 1; justify-content: center; }
+  .brand-mark { font-family: var(--font-display); font-style: italic; font-size: 22px; line-height: 1; color: var(--fg); letter-spacing: -0.01em; }
+  .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+  .header-actions { display: flex; gap: 8px; }
+  .has-dot { position: relative; }
+  .has-dot::after { content: ''; position: absolute; top: 11px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(255,255,255,0.7); }
+
+  /* Page head */
+  .page-head { padding: 22px 26px 16px; }
+  .page-title { font-family: var(--font-display); font-size: 38px; line-height: 0.95; color: var(--fg); letter-spacing: -0.015em; font-weight: 400; }
+  .page-title em { font-style: italic; }
+  .page-sub { font-size: 13px; color: var(--muted); margin-top: 6px; font-family: var(--font-display); font-style: italic; }
+
+  /* ─────────────── Drawer (left menu) ─────────────── */
+  .drawer-backdrop { position: absolute; inset: 0; background: rgba(30, 14, 40, 0.30); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 70; opacity: 0; pointer-events: none; transition: opacity 280ms ease; border-radius: 44px; }
+  .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+  .drawer { position: absolute; top: 0; bottom: 0; left: 0; width: 320px; z-index: 80; background: rgba(252, 248, 244, 0.95); backdrop-filter: blur(40px) saturate(180%); -webkit-backdrop-filter: blur(40px) saturate(180%); border-top-left-radius: 44px; border-bottom-left-radius: 44px; box-shadow: 8px 0 30px -8px rgba(60, 30, 80, 0.20); transform: translateX(-105%); transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1); display: flex; flex-direction: column; padding: 70px 20px 24px; }
+  .drawer.open { transform: translateX(0); }
+  .drawer-close { position: absolute; top: 64px; right: 20px; width: 36px; height: 36px; border: none; background: rgba(80,50,90,0.08); color: var(--fg-soft); border-radius: 12px; display: grid; place-items: center; cursor: pointer; }
+  .drawer-close:hover { background: rgba(80,50,90,0.14); }
+
+  .drawer-head { display: flex; align-items: center; gap: 12px; padding: 6px 10px 14px; border-bottom: 1px solid rgba(150,110,140,0.12); margin-bottom: 8px; }
+  .drawer-head-text { flex: 1; min-width: 0; }
+  .drawer-avatar { width: 52px; height: 52px; border-radius: 18px; background: linear-gradient(135deg, oklch(90% 0.04 150), oklch(82% 0.07 145)); display: grid; place-items: center; color: oklch(38% 0.10 150); flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6); }
+  .drawer-name { font-family: var(--font-display); font-size: 21px; color: var(--fg); line-height: 1.1; letter-spacing: -0.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .drawer-name em { font-style: italic; }
+  .drawer-role { font-size: 11.5px; color: var(--muted); margin-top: 4px; letter-spacing: 0.01em; }
+
+  .drawer-items { display: flex; flex-direction: column; gap: 3px; padding: 8px 0; }
+  .drawer-item { display: flex; align-items: center; gap: 14px; padding: 11px 10px; border: none; background: transparent; border-radius: 12px; cursor: pointer; font-family: var(--font-body); font-size: 14.5px; font-weight: 500; color: var(--fg-soft); text-align: left; transition: background 200ms, color 200ms; width: 100%; letter-spacing: -0.005em; }
+  .drawer-item:hover { background: rgba(255,255,255,0.6); color: var(--fg); }
+  .drawer-item.active { background: rgba(255,255,255,0.85); color: var(--fg); box-shadow: 0 1px 4px rgba(80,50,90,0.06); }
+  .drawer-item-icon { width: 30px; height: 30px; border-radius: 9px; background: rgba(255,255,255,0.65); display: grid; place-items: center; color: var(--fg-soft); flex-shrink: 0; }
+  .drawer-item-icon.profil   { background: oklch(95% 0.04 150); color: oklch(40% 0.10 150); }
+  .drawer-item-icon.agents   { background: oklch(94% 0.04 280); color: oklch(40% 0.10 280); }
+  .drawer-item-icon.docs     { background: oklch(95% 0.04 60);  color: oklch(40% 0.10 60); }
+  .drawer-item-icon.help     { background: oklch(95% 0.04 25);  color: oklch(45% 0.13 25); }
+  .drawer-item-chev { margin-left: auto; color: var(--muted-2); }
+  .drawer-separator { height: 1px; background: rgba(150,110,140,0.12); margin: 12px 6px; }
+  .drawer-logout { display: flex; align-items: center; gap: 14px; padding: 11px 10px; border: none; background: transparent; border-radius: 12px; cursor: pointer; font-family: var(--font-body); font-size: 14.5px; font-weight: 500; color: var(--danger); text-align: left; transition: background 200ms; width: 100%; letter-spacing: -0.005em; }
+  .drawer-logout:hover { background: var(--danger-soft); }
+  .drawer-logout-icon { width: 30px; height: 30px; border-radius: 9px; background: var(--danger-soft); display: grid; place-items: center; color: var(--danger); flex-shrink: 0; }
+  .drawer-footer { margin-top: auto; text-align: center; padding-top: 14px; }
+  .drawer-version { font-size: 11px; color: var(--muted-2); font-family: var(--font-display); font-style: italic; }
+
+  /* ─────────────── Sub-page common (Profil, Agents, Docs, Aide) ─────────────── */
+  .pane { display: none; }
+  .pane.active { display: block; }
+
+  /* Profil famille */
+  .pf-section { margin: 0 22px 14px; padding: 18px 18px 16px; background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); border-radius: 22px; box-shadow: var(--glass-shadow); }
+  .pf-section.danger { background: oklch(95% 0.03 25 / 0.6); border-color: oklch(86% 0.07 25); }
+  .pf-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .pf-head-title { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; color: var(--fg); letter-spacing: -0.005em; }
+  .pf-head-title svg { color: var(--muted); }
+  .pf-head-title em { font-style: italic; font-family: var(--font-display); font-weight: 400; font-size: 17px; }
+  .pf-add-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 999px; background: oklch(89% 0.05 150); color: oklch(38% 0.09 150); border: 1px solid oklch(82% 0.06 150); font-size: 12px; font-weight: 600; cursor: pointer; transition: background 200ms; }
+  .pf-add-btn:hover { background: oklch(91% 0.05 150); }
+
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-label { font-size: 11px; color: var(--muted); font-weight: 500; letter-spacing: 0.02em; }
+  .field-input, .field-select { width: 100%; padding: 11px 14px; border-radius: 12px; background: rgba(255,255,255,0.62); border: 1px solid rgba(255,255,255,0.85); font-family: var(--font-body); font-size: 14px; color: var(--fg); outline: none; transition: border-color 200ms, background 200ms; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6); }
+  .field-input:focus, .field-select:focus { border-color: oklch(75% 0.08 150); background: rgba(255,255,255,0.85); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; margin-bottom: 10px; }
+  .field-row:last-of-type { margin-bottom: 0; }
+  .field-row .trash { width: 36px; height: 36px; border: none; background: rgba(80,50,90,0.06); border-radius: 10px; color: var(--muted); display: grid; place-items: center; cursor: pointer; transition: all 200ms; }
+  .field-row .trash:hover { background: var(--danger-soft); color: var(--danger); }
+
+  /* Validate ribbon */
+  .pf-validate { margin: 4px 22px 16px; display: grid; }
+  .btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 13px 18px; border-radius: 16px; background: oklch(86% 0.06 150); color: oklch(34% 0.10 150); border: 1px solid oklch(80% 0.07 150); font-family: var(--font-body); font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 3px 10px -4px oklch(70% 0.08 150 / 0.35); transition: background 200ms, transform 200ms; min-height: 50px; }
+  .btn-primary:hover { background: oklch(89% 0.06 150); }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary svg { color: oklch(45% 0.13 150); }
+
+  /* Members */
+  .member { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(150,110,140,0.08); }
+  .member:first-child { border-top: none; padding-top: 4px; }
+  .member-avatar { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: white; font-weight: 700; font-size: 13px; flex-shrink: 0; }
+  .member-avatar.jane { background: linear-gradient(135deg, oklch(74% 0.11 340), oklch(64% 0.14 350)); }
+  .member-avatar.john { background: linear-gradient(135deg, oklch(72% 0.10 240), oklch(62% 0.13 250)); }
+  .member-info { flex: 1; min-width: 0; }
+  .member-name { font-size: 14px; font-weight: 600; color: var(--fg); letter-spacing: -0.005em; display: flex; align-items: center; gap: 7px; }
+  .member-role { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+  .role-pill { font-size: 9.5px; padding: 2px 7px; border-radius: 999px; font-weight: 600; letter-spacing: 0.02em; }
+  .role-pill.owner    { background: oklch(94% 0.05 65); color: oklch(45% 0.10 60); }
+  .role-pill.coparent { background: oklch(94% 0.04 240); color: oklch(44% 0.11 240); }
+  .member-action { font-size: 12px; color: var(--muted); border: none; background: none; cursor: pointer; padding: 4px 8px; border-radius: 8px; }
+  .member-action:hover { color: var(--danger); background: var(--danger-soft); }
+
+  .danger-text { font-size: 13px; line-height: 1.5; color: oklch(40% 0.10 25); margin-bottom: 12px; }
+  .danger-title { font-size: 14px; font-weight: 700; color: var(--danger); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .btn-danger { padding: 9px 14px; border-radius: 12px; background: white; color: var(--danger); border: 1px solid oklch(85% 0.08 25); font-family: var(--font-body); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn-danger:hover { background: oklch(96% 0.03 25); }
+
+  /* Fiches agents */
+  .agent-list { padding: 0 22px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .agent-card { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 14px; padding: 16px 16px; background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); border-radius: 20px; box-shadow: var(--glass-shadow); cursor: pointer; transition: transform 220ms, background 220ms; text-align: left; font-family: var(--font-body); }
+  .agent-card:hover { background: var(--glass-bg-strong); transform: translateY(-1px); }
+  .agent-card-icon { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; color: var(--fg); flex-shrink: 0; }
+  .agent-card-icon svg { width: 24px; height: 24px; }
+  .agent-card[data-agent="alfred"]   .agent-card-icon { background: oklch(88% 0.05 70);  color: oklch(38% 0.09 60); }
+  .agent-card[data-agent="fran"]     .agent-card-icon { background: oklch(88% 0.05 50);  color: oklch(38% 0.09 40); }
+  .agent-card[data-agent="remi"]     .agent-card-icon { background: oklch(88% 0.05 130); color: oklch(38% 0.09 140); }
+  .agent-card[data-agent="aristote"] .agent-card-icon { background: oklch(84% 0.04 280); color: oklch(35% 0.09 280); }
+  .agent-card[data-agent="meredith"] .agent-card-icon { background: oklch(88% 0.07 25);  color: oklch(42% 0.13 25); }
+  .agent-card-name { font-family: var(--font-display); font-size: 22px; color: var(--fg); line-height: 1; letter-spacing: -0.005em; }
+  .agent-card-role { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .agent-card-badge { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: oklch(94% 0.04 280); color: oklch(45% 0.10 280); font-weight: 600; letter-spacing: 0.02em; }
+  .agent-card-chev { color: var(--muted); }
+
+  /* Documents */
+  .doc-toolbar { padding: 0 22px 12px; }
+  .search { display: flex; align-items: center; gap: 10px; padding: 0 14px; height: 46px; background: var(--glass-bg-strong); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); border-radius: 16px; box-shadow: var(--glass-shadow); margin-bottom: 12px; }
+  .search svg { color: var(--muted); flex-shrink: 0; }
+  .search input { flex: 1; border: none; background: transparent; outline: none; font-family: var(--font-body); font-size: 14px; color: var(--fg); }
+  .search input::placeholder { color: var(--muted-2); }
+
+  .doc-filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  .doc-filters::-webkit-scrollbar { display: none; }
+  .doc-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); font-size: 12.5px; color: var(--fg-soft); font-weight: 500; cursor: pointer; white-space: nowrap; transition: background 200ms, color 200ms; font-family: var(--font-body); }
+  .doc-chip svg { width: 13px; height: 13px; flex-shrink: 0; }
+  .doc-chip:hover { background: var(--glass-bg-strong); }
+  .doc-chip.active { background: var(--fg); color: white; border-color: var(--fg); }
+
+  .doc-list { padding: 0 18px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .doc-item { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); border-radius: 16px; box-shadow: var(--glass-shadow); cursor: pointer; transition: background 220ms, transform 220ms; }
+  .doc-item:hover { background: var(--glass-bg-strong); transform: translateY(-1px); }
+  .doc-icon { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0; }
+  .doc-icon.insurance { background: oklch(94% 0.05 280); color: oklch(45% 0.11 280); }
+  .doc-icon.invoice   { background: oklch(94% 0.04 65);  color: oklch(45% 0.10 60); }
+  .doc-icon.contract  { background: oklch(94% 0.05 25);  color: oklch(46% 0.12 25); }
+  .doc-icon.health    { background: oklch(94% 0.05 150); color: oklch(40% 0.10 150); }
+  .doc-icon.school    { background: oklch(94% 0.04 240); color: oklch(44% 0.11 240); }
+  .doc-name { font-size: 14px; font-weight: 600; color: var(--fg); letter-spacing: -0.005em; line-height: 1.25; }
+  .doc-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; display: flex; gap: 5px; align-items: center; }
+  .doc-meta .sep { color: var(--muted-2); }
+  .doc-more { width: 28px; height: 28px; border: none; background: transparent; color: var(--muted-2); border-radius: 8px; display: grid; place-items: center; cursor: pointer; }
+  .doc-more:hover { background: rgba(255,255,255,0.5); color: var(--fg-soft); }
+
+  .doc-empty { padding: 40px 30px; text-align: center; display: none; }
+  .doc-empty.show { display: block; }
+  .doc-empty-art { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px; background: var(--glass-bg-strong); display: grid; place-items: center; color: var(--muted); border: 1px solid var(--glass-border); }
+  .doc-empty-mark { font-family: var(--font-display); font-size: 22px; color: var(--fg-soft); margin-bottom: 6px; }
+  .doc-empty-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+
+  /* Aide & Support */
+  .help-hero { margin: 0 22px 16px; padding: 22px 20px; border-radius: 22px; background: linear-gradient(135deg, rgba(255,255,255,0.55), rgba(255,255,255,0.35)); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); display: flex; align-items: center; gap: 14px; }
+  .help-hero-orb { width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, oklch(88% 0.10 340) 0%, oklch(72% 0.13 340) 60%, oklch(60% 0.12 340) 100%); flex-shrink: 0; animation: breathe 4.5s ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { transform: scale(0.95); } 50% { transform: scale(1.05); } }
+  .help-hero-text h3 { font-family: var(--font-display); font-style: italic; font-size: 22px; color: var(--fg); line-height: 1.1; font-weight: 400; letter-spacing: -0.005em; margin-bottom: 4px; }
+  .help-hero-text p { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+
+  .help-actions { padding: 0 22px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .help-action { padding: 14px 12px; background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); border-radius: 16px; box-shadow: var(--glass-shadow); cursor: pointer; text-align: left; font-family: var(--font-body); }
+  .help-action svg { color: var(--accent); margin-bottom: 6px; }
+  .help-action-title { font-size: 13px; font-weight: 600; color: var(--fg); letter-spacing: -0.005em; }
+  .help-action-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .section-label { padding: 8px 28px 8px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .faq { padding: 0 22px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .faq-item { background: var(--glass-bg-quiet); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); border-radius: 14px; overflow: hidden; }
+  .faq-q { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border: none; background: transparent; font-family: var(--font-body); font-size: 13.5px; font-weight: 500; color: var(--fg); text-align: left; cursor: pointer; gap: 10px; }
+  .faq-q .chev { color: var(--muted); transition: transform 250ms; flex-shrink: 0; }
+  .faq-item.open .chev { transform: rotate(180deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 280ms ease, padding 280ms ease; padding: 0 14px; font-size: 12.5px; color: var(--fg-soft); line-height: 1.5; }
+  .faq-item.open .faq-a { max-height: 200px; padding: 0 14px 12px; }
+
+  .coming-pill { margin: 4px 22px 14px; padding: 11px 14px; background: rgba(255,255,255,0.5); border: 1px dashed oklch(82% 0.05 280); border-radius: 14px; font-size: 12.5px; color: var(--muted); text-align: center; font-family: var(--font-display); font-style: italic; }
+
+  /* Tabbar */
+  .tabbar { position: absolute; left: 12px; right: 12px; bottom: 24px; height: 70px; background: var(--glass-bg-strong); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-border); border-radius: 28px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 8px; box-shadow: 0 -2px 10px rgba(80, 50, 90, 0.08), 0 10px 30px -10px rgba(80, 50, 90, 0.15); z-index: 20; }
+  .tab { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--muted-2); cursor: pointer; font-family: var(--font-body); font-size: 10.5px; font-weight: 500; padding: 0; height: 100%; transition: color 200ms; min-height: 44px; }
+  .tab.active { color: var(--accent); }
+  .tab.active .tab-icon-wrap { background: rgba(150, 80, 110, 0.10); }
+  .tab-icon-wrap { width: 38px; height: 26px; border-radius: 999px; display: grid; place-items: center; transition: background 200ms; }
+  .bottom-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: linear-gradient(180deg, transparent 0%, oklch(94% 0.035 25 / 0.4) 60%, oklch(94% 0.04 25 / 0.7) 100%); pointer-events: none; z-index: 5; }
+
+  /* Toast */
+  .toast { position: absolute; left: 50%; bottom: 110px; transform: translate(-50%, 20px); background: var(--fg); color: white; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 500; box-shadow: 0 10px 30px -8px rgba(0,0,0,0.3); z-index: 90; opacity: 0; pointer-events: none; transition: all 300ms cubic-bezier(0.22, 1, 0.36, 1); white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="screen">
+    <div class="island"></div>
+    <div class="status" aria-hidden="true">
+      <span>17:19</span>
+      <span class="status-right">
+        <svg width="18" height="11" viewBox="0 0 18 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.6"/><rect x="5" y="5" width="3" height="6" rx="0.6"/><rect x="10" y="2" width="3" height="9" rx="0.6"/><rect x="15" y="0" width="3" height="11" rx="0.6"/></svg>
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 11.2a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/><path d="M3.6 7.2a7 7 0 0 1 9.8 0l-1.3 1.4a5 5 0 0 0-7.2 0L3.6 7.2z"/><path d="M.6 4.4a11 11 0 0 1 15.8 0L15.1 5.8a9 9 0 0 0-13.2 0L.6 4.4z"/></svg>
+        <svg width="27" height="12" viewBox="0 0 27 12" fill="none"><rect x="0.5" y="0.5" width="23" height="11" rx="3" stroke="currentColor" stroke-opacity="0.55"/><rect x="2" y="2" width="20" height="8" rx="1.6" fill="currentColor"/><rect x="24" y="4" width="2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.55"/></svg>
+      </span>
+    </div>
+
+    <div class="app">
+      <div class="header">
+        <button class="icon-btn" id="open-menu" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <div class="brand"><span class="brand-mark">Village</span><span class="brand-sub">Famille B13</span></div>
+        <div class="header-actions">
+          <button class="icon-btn has-dot" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2.5a4 4 0 0 0-4 4v2.3c0 .6-.2 1.2-.5 1.7L3.4 12h11.2l-1.1-1.5c-.3-.5-.5-1.1-.5-1.7V6.5a4 4 0 0 0-4-4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 14.2a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+          <button class="icon-btn" aria-label="Réglages"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="2.2" stroke="currentColor" stroke-width="1.4"/><path d="M14.5 9a5.4 5.4 0 0 0-.08-.92l1.45-1.1-1.5-2.6-1.7.6a5.5 5.5 0 0 0-1.6-.93L10.8 2.3h-3l-.27 1.75c-.6.22-1.13.53-1.6.93l-1.7-.6-1.5 2.6 1.45 1.1A5.4 5.4 0 0 0 3.5 9c0 .31.03.62.08.92l-1.45 1.1 1.5 2.6 1.7-.6c.47.4 1 .7 1.6.93l.27 1.75h3l.27-1.75c.6-.22 1.13-.53 1.6-.93l1.7.6 1.5-2.6-1.45-1.1c.05-.3.08-.61.08-.92z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" fill="none"/></svg></button>
+        </div>
+      </div>
+
+      <!-- ─────────── PROFIL FAMILLE ─────────── -->
+      <div class="pane active" data-pane="profil">
+        <div class="page-head">
+          <h1 class="page-title"><em>Profil</em> famille</h1>
+          <div class="page-sub">gérez votre village</div>
+        </div>
+
+        <!-- Mon Village -->
+        <section class="pf-section">
+          <div class="pf-head"><div class="pf-head-title"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 8L8 3l6 5v6a1 1 0 0 1-1 1h-3v-4H7v4H4a1 1 0 0 1-1-1V8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Mon Village</div></div>
+          <div class="field"><div class="field-label">Nom du village</div><input class="field-input" value="Famille B13" /></div>
+          <div class="field"><div class="field-label">Ville</div><input class="field-input" value="Paris" /></div>
+          <div class="field"><div class="field-label">Pays</div><input class="field-input" value="France" /></div>
+        </section>
+
+        <!-- Adultes -->
+        <section class="pf-section">
+          <div class="pf-head">
+            <div class="pf-head-title"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M3 13c1-2 3-3 5-3s4 1 5 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Adultes</div>
+            <button class="pf-add-btn"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1.5v8M1.5 5.5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Ajouter</button>
+          </div>
+          <div class="field-row">
+            <div class="field"><div class="field-label">Prénom</div><input class="field-input" value="Jane" /></div>
+            <div class="field"><div class="field-label">Relation</div><select class="field-select"><option>Moi</option><option>Co-parent</option></select></div>
+            <button class="trash" aria-label="Supprimer"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M3 4h8M5.5 4V2.5h3V4M4.5 4l.5 8h4l.5-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </section>
+
+        <!-- Enfants -->
+        <section class="pf-section">
+          <div class="pf-head">
+            <div class="pf-head-title"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.4"/><path d="M4 13c.6-1.5 2.2-2.5 4-2.5s3.4 1 4 2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="6.5" cy="5.5" r="0.5" fill="currentColor"/><circle cx="9.5" cy="5.5" r="0.5" fill="currentColor"/></svg>Enfants</div>
+            <button class="pf-add-btn"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1.5v8M1.5 5.5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Ajouter</button>
+          </div>
+          <div class="field-row">
+            <div class="field"><div class="field-label">Prénom</div><input class="field-input" value="Deli" /></div>
+            <div class="field"><div class="field-label">Âge</div><select class="field-select"><option>2 ans</option><option>3 ans</option><option>4 ans</option></select></div>
+            <button class="trash" aria-label="Supprimer"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M3 4h8M5.5 4V2.5h3V4M4.5 4l.5 8h4l.5-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="field-row">
+            <div class="field"><div class="field-label">Prénom</div><input class="field-input" value="Adi" /></div>
+            <div class="field"><div class="field-label">Âge</div><select class="field-select"><option>&lt; 12 mois</option><option>1 an</option><option>2 ans</option></select></div>
+            <button class="trash" aria-label="Supprimer"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M3 4h8M5.5 4V2.5h3V4M4.5 4l.5 8h4l.5-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </section>
+
+        <!-- Animaux -->
+        <section class="pf-section">
+          <div class="pf-head">
+            <div class="pf-head-title"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="4" cy="6" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="12" cy="6" r="1.5" stroke="currentColor" stroke-width="1.3"/><circle cx="6" cy="3.5" r="1.2" stroke="currentColor" stroke-width="1.3"/><circle cx="10" cy="3.5" r="1.2" stroke="currentColor" stroke-width="1.3"/><circle cx="8" cy="10.5" r="3" stroke="currentColor" stroke-width="1.3"/></svg>Animaux</div>
+            <button class="pf-add-btn"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><path d="M5.5 1.5v8M1.5 5.5h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Ajouter</button>
+          </div>
+          <div class="field-row">
+            <div class="field"><div class="field-label">Prénom</div><input class="field-input" value="Nunu" /></div>
+            <div class="field"><div class="field-label">Type</div><select class="field-select"><option>Chat</option><option>Chien</option><option>Lapin</option><option>NAC</option></select></div>
+            <button class="trash" aria-label="Supprimer"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M3 4h8M5.5 4V2.5h3V4M4.5 4l.5 8h4l.5-8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+        </section>
+
+        <div class="pf-validate">
+          <button class="btn-primary" id="validate-btn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7l3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Valider les changements</button>
+        </div>
+
+        <!-- Membres -->
+        <section class="pf-section">
+          <div class="pf-head">
+            <div class="pf-head-title"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="6" cy="6" r="2.5" stroke="currentColor" stroke-width="1.4"/><circle cx="11.5" cy="7" r="1.8" stroke="currentColor" stroke-width="1.3"/><path d="M2 13c.7-1.8 2.2-3 4-3s3.3 1.2 4 3M11 13c.4-1.2 1.4-2 2.5-2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>Membres</div>
+            <button class="pf-add-btn"><svg width="11" height="11" viewBox="0 0 12 12" fill="none"><circle cx="4.5" cy="4" r="2" stroke="currentColor" stroke-width="1.4"/><path d="M1 11c.5-1.4 1.8-2.4 3.5-2.4M9 4v3M10.5 5.5h-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>Inviter</button>
+          </div>
+          <div class="member">
+            <div class="member-avatar jane">J</div>
+            <div class="member-info">
+              <div class="member-name">Jane <span class="role-pill owner">Propriétaire</span></div>
+              <div class="member-role">Propriétaire · vous</div>
+            </div>
+          </div>
+          <div class="member">
+            <div class="member-avatar john">J</div>
+            <div class="member-info">
+              <div class="member-name">John <span class="role-pill coparent">Co-parent</span></div>
+              <div class="member-role">Co-parent</div>
+            </div>
+            <button class="member-action">Retirer</button>
+          </div>
+        </section>
+
+        <!-- Zone de danger -->
+        <section class="pf-section danger">
+          <div class="danger-title"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5l6 11H1l6-11z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 6v3M7 10.5v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Zone de danger</div>
+          <p class="danger-text">La suppression du village est définitive et irréversible. Toutes les données (membres, événements, tâches, documents, agents) seront perdues.</p>
+          <button class="btn-danger">Supprimer le village</button>
+        </section>
+
+        <div style="height: 30px;"></div>
+      </div>
+
+      <!-- ─────────── FICHES AGENTS ─────────── -->
+      <div class="pane" data-pane="agents">
+        <div class="page-head">
+          <h1 class="page-title"><em>Fiches</em> agents</h1>
+          <div class="page-sub">vos assistants intelligents</div>
+        </div>
+
+        <div class="agent-list" id="agent-list"></div>
+
+        <div style="height: 30px;"></div>
+      </div>
+
+      <!-- ─────────── DOCUMENTS ─────────── -->
+      <div class="pane" data-pane="documents">
+        <div class="page-head" style="display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;">
+          <div>
+            <h1 class="page-title"><em>Documents</em></h1>
+            <div class="page-sub">vos papiers, vos contrats</div>
+          </div>
+          <button class="btn-primary" style="padding: 9px 14px; min-height: 40px; font-size: 12.5px;"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 9V2M3.5 5.5L7 2l3.5 3.5M2 11h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Importer</button>
+        </div>
+
+        <div class="doc-toolbar">
+          <div class="search">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input id="doc-search" type="text" placeholder="Rechercher un document…" autocomplete="off">
+          </div>
+          <div class="doc-filters" id="doc-filters"></div>
+        </div>
+
+        <div class="doc-list" id="doc-list"></div>
+
+        <div class="doc-empty" id="doc-empty">
+          <div class="doc-empty-art"><svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+          <div class="doc-empty-mark">Rien dans cette catégorie.</div>
+          <div class="doc-empty-sub">Importez votre premier document pour commencer.</div>
+          <button class="btn-primary" style="padding: 10px 18px; min-height: 42px;"><svg width="13" height="13" viewBox="0 0 14 14" fill="none"><path d="M7 9V2M3.5 5.5L7 2l3.5 3.5M2 11h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Importer un document</button>
+        </div>
+
+        <div style="height: 30px;"></div>
+      </div>
+
+      <!-- ─────────── AIDE & SUPPORT ─────────── -->
+      <div class="pane" data-pane="aide">
+        <div class="page-head">
+          <h1 class="page-title"><em>Aide</em> &amp; support</h1>
+          <div class="page-sub">comment pouvons-nous vous aider ?</div>
+        </div>
+
+        <div class="help-hero">
+          <div class="help-hero-orb"></div>
+          <div class="help-hero-text">
+            <h3>Alfred est là pour vous</h3>
+            <p>Posez n'importe quelle question sur Village — ajout d'enfants, gestion d'agents, partage…</p>
+          </div>
+        </div>
+
+        <div class="help-actions">
+          <button class="help-action">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7l-3 3v-3a2 2 0 0 1-1-2V7z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <div class="help-action-title">Discuter avec&nbsp;Alfred</div>
+            <div class="help-action-sub">réponse immédiate</div>
+          </button>
+          <button class="help-action">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="4" width="15" height="11" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2.5 6l7.5 5 7.5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="help-action-title">Écrire à l'équipe</div>
+            <div class="help-action-sub">support@village.app</div>
+          </button>
+        </div>
+
+        <div class="section-label">Questions fréquentes</div>
+        <div class="faq" id="faq"></div>
+
+        <div class="coming-pill">centre d'aide complet bientôt disponible</div>
+
+        <div style="height: 30px;"></div>
+      </div>
+
+    </div>
+
+    <!-- Drawer + backdrop -->
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="drawer" id="drawer" role="dialog" aria-label="Menu principal">
+      <button class="drawer-close" id="close-drawer" aria-label="Fermer">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 3l8 8M11 3l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="drawer-head">
+        <div class="drawer-avatar">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path d="M3 11L11 4l8 7v8a1 1 0 0 1-1 1h-4v-6H8v6H4a1 1 0 0 1-1-1v-8z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="drawer-head-text">
+          <div class="drawer-name"><em>Famille</em>&nbsp;B13</div>
+          <div class="drawer-role">Gestion familiale</div>
+        </div>
+      </div>
+
+      <div class="drawer-items">
+        <button class="drawer-item active" data-go="profil">
+          <span class="drawer-item-icon profil"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="7" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M3 15c1-2.5 3.4-4 6-4s5 1.5 6 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          Profil famille
+          <svg class="drawer-item-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M5 3l4 3-4 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="drawer-item" data-go="agents">
+          <span class="drawer-item-icon agents"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><rect x="3" y="5" width="12" height="10" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6 5V3a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="7" cy="10" r="0.8" fill="currentColor"/><circle cx="11" cy="10" r="0.8" fill="currentColor"/></svg></span>
+          Fiches agents
+          <svg class="drawer-item-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M5 3l4 3-4 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="drawer-item" data-go="documents">
+          <span class="drawer-item-icon docs"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M3 6a2 2 0 0 1 2-2h3l1.5 1.5H13a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+          Documents
+          <svg class="drawer-item-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M5 3l4 3-4 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="drawer-item" data-go="aide">
+          <span class="drawer-item-icon help"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="6.5" stroke="currentColor" stroke-width="1.5"/><path d="M7 7a2 2 0 1 1 2.6 1.9c-.4.1-.6.4-.6.9V11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="9" cy="13" r="0.8" fill="currentColor"/></svg></span>
+          Aide &amp; Support
+          <svg class="drawer-item-chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M5 3l4 3-4 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="drawer-separator"></div>
+
+      <button class="drawer-logout">
+        <span class="drawer-logout-icon"><svg width="16" height="16" viewBox="0 0 18 18" fill="none"><path d="M11 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 9h8m0 0l-3-3m3 3l-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        Se déconnecter
+      </button>
+
+      <div class="drawer-footer">
+        <div class="drawer-version">Village v0.1.0</div>
+      </div>
+    </aside>
+
+    <div class="toast" id="toast">—</div>
+
+    <div class="bottom-fade" aria-hidden="true"></div>
+    <nav class="tabbar" aria-label="Navigation principale">
+      <button class="tab active"><span class="tab-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 4l7 5.5V16a1 1 0 0 1-1 1h-3v-5H7v5H4a1 1 0 0 1-1-1V9.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><span>Accueil</span></button>
+      <button class="tab"><span class="tab-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="4" y="3.5" width="12" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 9l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Tâches</span></button>
+      <button class="tab"><span class="tab-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="4.5" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 8h14M7 3v3M13 3v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span>Calendrier</span></button>
+      <button class="tab"><span class="tab-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 11h3l2-6 4 10 2-4h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Activité</span></button>
+    </nav>
+
+    <div class="home-indicator"></div>
+  </div>
+</div>
+
+<script>
+  // ───────── Drawer ─────────
+  const drawer = document.getElementById('drawer');
+  const drawerBackdrop = document.getElementById('drawer-backdrop');
+  function openDrawer()  { drawer.classList.add('open'); drawerBackdrop.classList.add('open'); }
+  function closeDrawer() { drawer.classList.remove('open'); drawerBackdrop.classList.remove('open'); }
+  document.getElementById('open-menu').addEventListener('click', openDrawer);
+  document.getElementById('close-drawer').addEventListener('click', closeDrawer);
+  drawerBackdrop.addEventListener('click', closeDrawer);
+
+  // ───────── View navigation ─────────
+  function showPane(name) {
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.dataset.pane === name));
+    document.querySelectorAll('.drawer-item').forEach(b => b.classList.toggle('active', b.dataset.go === name));
+    document.querySelector('.app').scrollTo({ top: 0 });
+  }
+  document.querySelectorAll('.drawer-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      showPane(btn.dataset.go);
+      closeDrawer();
+    });
+  });
+
+  // ───────── Fiches agents ─────────
+  const AGENT_ICONS = {
+    alfred:   '<svg viewBox="0 0 20 20" fill="none"><path d="M11.5 5.5a3 3 0 0 0-4 4l-5 5 1.5 1.5 5-5a3 3 0 0 0 4-4l-2 2-1.5-1.5 2-2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    fran:     '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="11" r="6" stroke="currentColor" stroke-width="1.5"/><circle cx="4.5" cy="6" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="15.5" cy="6" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="10" r="0.8" fill="currentColor"/><circle cx="12" cy="10" r="0.8" fill="currentColor"/><path d="M8 13c.6.5 1.3.7 2 .7s1.4-.2 2-.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    remi:     '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M4 4l3 3M16 4l-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    aristote: '<svg viewBox="0 0 20 20" fill="none"><path d="M3 7.5l7-3 7 3-7 3-7-3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 9v3.5c0 1 1.8 2 4 2s4-1 4-2V9" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 7.5V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    meredith: '<svg viewBox="0 0 20 20" fill="none"><path d="M10 16.5s-6-3.5-6-8a3.5 3.5 0 0 1 6-2.5A3.5 3.5 0 0 1 16 8.5c0 4.5-6 8-6 8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 9.5h2l1-2 1 3 1-1.5h1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  };
+  const AGENTS = [
+    { key:'alfred',   name:'Alfred',   role:"Majordome anti-charge mentale" },
+    { key:'fran',     name:'Fran',     role:"Garde d'enfants & activités" },
+    { key:'remi',     name:'Rémi',     role:"Repas & courses" },
+    { key:'aristote', name:'Aristote', role:"Suivi scolaire", badge: '1 action' },
+    { key:'meredith', name:'Meredith', role:"Santé familiale" },
+  ];
+  document.getElementById('agent-list').innerHTML = AGENTS.map(a => `
+    <button class="agent-card" data-agent="${a.key}">
+      <span class="agent-card-icon">${AGENT_ICONS[a.key]}</span>
+      <div>
+        <div class="agent-card-name">${a.name}</div>
+        <div class="agent-card-role">${a.role}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        ${a.badge ? `<span class="agent-card-badge">${a.badge}</span>` : ''}
+        <svg class="agent-card-chev" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M5 3l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </button>`).join('');
+  document.getElementById('agent-list').addEventListener('click', (e) => {
+    const card = e.target.closest('.agent-card');
+    if (card) showToast(`Ouvrir la fiche · ${card.querySelector('.agent-card-name').textContent}`);
+  });
+
+  // ───────── Documents ─────────
+  const DOC_CATS = [
+    { key: 'all',       label: 'Tous',      icon: '<svg viewBox="0 0 14 14" fill="none"><path d="M2 4a1 1 0 0 1 1-1h3l1 1.5h4a1 1 0 0 1 1 1V11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>' },
+    { key: 'insurance', label: 'Assurance', icon: '<svg viewBox="0 0 14 14" fill="none"><path d="M7 1.5l5 1.5v4c0 3-2.4 5-5 6-2.6-1-5-3-5-6V3l5-1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>' },
+    { key: 'invoice',   label: 'Factures',  icon: '<svg viewBox="0 0 14 14" fill="none"><path d="M3 1.5h8v11l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-.5.5V1.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 5h4M5 7.5h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>' },
+    { key: 'contract',  label: 'Contrats',  icon: '<svg viewBox="0 0 14 14" fill="none"><path d="M3 1.5h6l3 3V12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V2.5a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 1.5v3h3M5 8.5l1.2 1.2 2.3-2.7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    { key: 'health',    label: 'Santé',     icon: '<svg viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.4"/><path d="M7 4.5v5M4.5 7h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' },
+    { key: 'school',    label: 'École',     icon: '<svg viewBox="0 0 14 14" fill="none"><path d="M2 4l5-2 5 2-5 2-5-2z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M4 5.2v2.8c0 1 1.4 1.7 3 1.7s3-.7 3-1.7V5.2" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 4v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' },
+  ];
+  const DOCS = [
+    { id:'d1', cat:'insurance', name:"Attestation habitation 2026",    date:"12 mai", size:"248 Ko" },
+    { id:'d2', cat:'health',    name:"Carnet de santé · Deli",         date:"28 avr.", size:"1,2 Mo" },
+    { id:'d3', cat:'school',    name:"Inscription centre aéré · Lulu", date:"24 avr.", size:"86 Ko" },
+    { id:'d4', cat:'contract',  name:"Bail appartement signé",         date:"3 avr.",  size:"4,1 Mo" },
+    { id:'d5', cat:'invoice',   name:"Facture véto · Nunu",            date:"21 mar.", size:"112 Ko" },
+    { id:'d6', cat:'health',    name:"Ordonnance Adi · ROR",           date:"15 mar.", size:"68 Ko" },
+    { id:'d7', cat:'insurance', name:"Mutuelle santé · attestation",   date:"2 mar.",  size:"190 Ko" },
+  ];
+  let docFilter = 'all';
+  let docQuery = '';
+
+  document.getElementById('doc-filters').innerHTML = DOC_CATS.map(c => `
+    <button class="doc-chip ${c.key === 'all' ? 'active' : ''}" data-cat="${c.key}">${c.icon}${c.label}</button>
+  `).join('');
+
+  function renderDocs() {
+    const q = docQuery.trim().toLowerCase();
+    const visible = DOCS.filter(d => (docFilter === 'all' || d.cat === docFilter) && (!q || d.name.toLowerCase().includes(q)));
+    document.getElementById('doc-list').innerHTML = visible.map(d => {
+      const cat = DOC_CATS.find(c => c.key === d.cat);
+      return `
+        <button class="doc-item" data-id="${d.id}">
+          <span class="doc-icon ${d.cat}">${cat.icon}</span>
+          <div>
+            <div class="doc-name">${d.name}</div>
+            <div class="doc-meta">${cat.label}<span class="sep">·</span>${d.date}<span class="sep">·</span>${d.size}</div>
+          </div>
+          <button class="doc-more" aria-label="Options"><svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor"><circle cx="3" cy="7" r="1.2"/><circle cx="7" cy="7" r="1.2"/><circle cx="11" cy="7" r="1.2"/></svg></button>
+        </button>`;
+    }).join('');
+    document.getElementById('doc-empty').classList.toggle('show', visible.length === 0);
+  }
+  renderDocs();
+
+  document.getElementById('doc-filters').addEventListener('click', (e) => {
+    const c = e.target.closest('.doc-chip');
+    if (!c) return;
+    document.querySelectorAll('.doc-chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    docFilter = c.dataset.cat;
+    renderDocs();
+  });
+  document.getElementById('doc-search').addEventListener('input', (e) => {
+    docQuery = e.target.value;
+    renderDocs();
+  });
+
+  // ───────── Aide & Support — FAQ ─────────
+  const FAQ = [
+    { q: "Comment ajouter un membre à mon village ?",
+      a: "Allez dans Profil famille → Membres → Inviter. Vous pouvez ajouter co-parent, grand-parent, ou tout adulte de confiance." },
+    { q: "Que font exactement les agents ?",
+      a: "Chaque agent automatise une partie de votre charge mentale : Alfred l'administratif, Fran les enfants, Rémi les repas, Aristote l'école, Meredith la santé." },
+    { q: "Mes données sont-elles privées ?",
+      a: "Oui. Tout est chiffré, hébergé en France et accessible uniquement par les membres invités." },
+    { q: "Comment annuler mon abonnement ?",
+      a: "Réglages → Abonnement → Résilier. Vos données restent accessibles jusqu'à la fin de la période en cours." },
+  ];
+  document.getElementById('faq').innerHTML = FAQ.map((f, i) => `
+    <div class="faq-item" data-i="${i}">
+      <button class="faq-q">${f.q}<svg class="chev" width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 5l3 3 3-3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="faq-a">${f.a}</div>
+    </div>`).join('');
+  document.getElementById('faq').addEventListener('click', (e) => {
+    const item = e.target.closest('.faq-item');
+    if (!item) return;
+    item.classList.toggle('open');
+  });
+
+  // Validate button toast
+  document.getElementById('validate-btn').addEventListener('click', () => showToast('Profil mis à jour ✓'));
+
+  // Tab switching (visual only)
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+  }));
+
+  // ───────── Toast ─────────
+  let toastTimer;
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  // Auto-open the drawer at load so the menu is the first thing seen
+  setTimeout(openDrawer, 400);
+</script>
+</body>
+</html>

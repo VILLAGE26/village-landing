@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Village — Activité</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-pale-lavender: oklch(96% 0.022 290);
+    --bg-mauve-rose:    oklch(94% 0.038 340);
+    --bg-warm-peach:    oklch(96% 0.030 25);
+    --blob-pink:    oklch(82% 0.13 350);
+    --blob-lavender: oklch(83% 0.10 280);
+    --blob-cream:   oklch(91% 0.055 65);
+    --fg:        oklch(30% 0.025 320);
+    --fg-soft:   oklch(42% 0.022 320);
+    --muted:     oklch(55% 0.020 320);
+    --muted-2:   oklch(68% 0.015 320);
+    --accent:       oklch(56% 0.10 340);
+    --glass-bg:        rgba(255, 255, 255, 0.36);
+    --glass-bg-strong: rgba(255, 255, 255, 0.55);
+    --glass-bg-quiet:  rgba(255, 255, 255, 0.22);
+    --glass-border:    rgba(255, 255, 255, 0.7);
+    --glass-shadow:    0 8px 32px -10px rgba(80, 50, 90, 0.15), 0 2px 6px -2px rgba(80, 50, 90, 0.08);
+    --glass-blur:      blur(24px) saturate(170%);
+    --font-display: 'Instrument Serif', 'Iowan Old Style', 'Charter', 'New York', Georgia, serif;
+    --font-body:    -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: var(--font-body); color: var(--fg); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+  body { min-height: 100vh; display: grid; place-items: center; background: radial-gradient(at 30% 20%, oklch(94% 0.045 290) 0%, transparent 50%), radial-gradient(at 70% 80%, oklch(94% 0.050 25) 0%, transparent 50%), linear-gradient(180deg, oklch(96% 0.02 290) 0%, oklch(95% 0.025 340) 100%); padding: 40px 20px; }
+
+  .device { position: relative; width: 390px; height: 844px; border-radius: 56px; background: #0e0a14; padding: 12px; box-shadow: 0 50px 100px -30px rgba(60, 30, 80, 0.4), 0 30px 60px -20px rgba(80, 40, 100, 0.25), 0 0 0 2px rgba(255,255,255,0.12) inset, 0 0 0 8px rgba(0,0,0,0.4); }
+  .device::before { content: ''; position: absolute; inset: 4px; border-radius: 52px; border: 1px solid rgba(255,255,255,0.06); pointer-events: none; }
+  .screen { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: radial-gradient(80% 60% at 20% 12%, var(--blob-lavender) 0%, transparent 60%), radial-gradient(70% 55% at 85% 30%, var(--blob-cream) 0%, transparent 60%), radial-gradient(95% 70% at 50% 100%, var(--blob-pink) 0%, transparent 65%), linear-gradient(180deg, var(--bg-pale-lavender) 0%, var(--bg-mauve-rose) 55%, var(--bg-warm-peach) 100%); isolation: isolate; }
+  .screen::before, .screen::after { content: ''; position: absolute; border-radius: 50%; filter: blur(60px); z-index: 0; pointer-events: none; animation: drift 18s ease-in-out infinite alternate; }
+  .screen::before { width: 280px; height: 280px; background: var(--blob-pink); opacity: 0.45; top: 30%; left: -80px; }
+  .screen::after { width: 320px; height: 320px; background: var(--blob-lavender); opacity: 0.4; bottom: 10%; right: -100px; animation-delay: -9s; }
+  @keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(20px, -30px) scale(1.08); } }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 120px; height: 35px; background: #000; border-radius: 20px; z-index: 30; }
+  .status { position: absolute; top: 0; left: 0; right: 0; height: 54px; padding: 18px 32px 0; display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 600; color: var(--fg); z-index: 25; letter-spacing: -0.01em; }
+  .status-right { display: flex; gap: 6px; align-items: center; }
+  .home-indicator { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; background: var(--fg); opacity: 0.45; border-radius: 3px; z-index: 30; }
+
+  .app { position: relative; z-index: 1; height: 100%; padding-top: 54px; padding-bottom: 100px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  .app::-webkit-scrollbar { display: none; }
+
+  .header { display: flex; align-items: center; justify-content: space-between; padding: 14px 22px 4px; }
+  .icon-btn { width: 44px; height: 44px; border: none; background: var(--glass-bg-quiet); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border-radius: 14px; display: grid; place-items: center; color: var(--fg-soft); cursor: pointer; border: 1px solid rgba(255,255,255,0.5); transition: background 200ms; }
+  .icon-btn:hover { background: var(--glass-bg); }
+  .brand { display: flex; align-items: baseline; gap: 8px; flex: 1; justify-content: center; }
+  .brand-mark { font-family: var(--font-display); font-style: italic; font-size: 22px; line-height: 1; color: var(--fg); letter-spacing: -0.01em; }
+  .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
+  .header-actions { display: flex; gap: 8px; }
+  .has-dot { position: relative; }
+  .has-dot::after { content: ''; position: absolute; top: 11px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px rgba(255,255,255,0.7); }
+
+  /* Page head */
+  .page-head { padding: 22px 26px 14px; }
+  .page-title { font-family: var(--font-display); font-size: 40px; line-height: 0.95; color: var(--fg); letter-spacing: -0.015em; font-weight: 400; }
+  .page-title em { font-style: italic; }
+  .page-sub { font-size: 13px; color: var(--muted); margin-top: 6px; font-family: var(--font-display); font-style: italic; }
+
+  /* Pending banner */
+  .pending-banner { margin: 0 22px 16px; padding: 12px 14px; background: rgba(255,255,255,0.55); border: 1px solid var(--glass-border); border-radius: 16px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: background 200ms; backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--glass-shadow); }
+  .pending-banner:hover { background: rgba(255,255,255,0.7); }
+  .pending-num { font-family: var(--font-display); font-size: 30px; color: var(--accent); line-height: 1; font-weight: 400; min-width: 24px; text-align: center; }
+  .pending-text { flex: 1; }
+  .pending-line1 { font-size: 13.5px; color: var(--fg); font-weight: 600; line-height: 1.2; }
+  .pending-line2 { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .pending-banner svg { color: var(--muted); flex-shrink: 0; }
+
+  /* Filter chips */
+  .filters { display: flex; gap: 8px; padding: 0 22px 14px; overflow-x: auto; scrollbar-width: none; }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); font-size: 12.5px; color: var(--fg-soft); font-weight: 500; cursor: pointer; white-space: nowrap; transition: background 200ms, color 200ms; font-family: var(--font-body); }
+  .chip:hover { background: var(--glass-bg-strong); }
+  .chip.active { background: var(--fg); color: white; border-color: var(--fg); }
+  .chip-dot { width: 12px; height: 12px; border-radius: 50%; display: grid; place-items: center; color: var(--fg); }
+  .chip-dot svg { width: 9px; height: 9px; }
+  .chip.alfred .chip-dot   { background: oklch(86% 0.06 70);  color: oklch(38% 0.07 60); }
+  .chip.fran .chip-dot     { background: oklch(86% 0.06 50);  color: oklch(38% 0.07 40); }
+  .chip.remi .chip-dot     { background: oklch(86% 0.06 130); color: oklch(38% 0.07 140); }
+  .chip.aristote .chip-dot { background: oklch(82% 0.04 280); color: oklch(35% 0.07 280); }
+  .chip.meredith .chip-dot { background: oklch(86% 0.08 25);  color: oklch(40% 0.10 25); }
+
+  /* Group label */
+  .group-label { padding: 10px 26px 8px; display: flex; align-items: center; gap: 10px; }
+  .group-label-text { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .group-label-rule { flex: 1; height: 1px; background: linear-gradient(90deg, rgba(150,110,140,0.18) 0%, transparent 100%); }
+
+  /* Activity timeline */
+  .timeline { position: relative; padding: 0 18px 8px; }
+  .timeline-rail { position: absolute; left: 38px; top: 0; bottom: 0; width: 1.5px; background: linear-gradient(180deg, rgba(150,110,140,0.10) 0%, rgba(150,110,140,0.18) 30%, rgba(150,110,140,0.05) 100%); pointer-events: none; }
+
+  .activity { position: relative; margin-left: 36px; padding: 13px 14px 12px 16px; background: var(--glass-bg); backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); border: 1px solid var(--glass-border); border-radius: 18px; box-shadow: var(--glass-shadow); margin-bottom: 10px; transition: background 220ms, transform 220ms, opacity 240ms; cursor: pointer; }
+  .activity:hover { background: var(--glass-bg-strong); transform: translateY(-1px); }
+  .activity.dimmed { opacity: 0.55; }
+  .activity.dimmed:hover { opacity: 0.85; }
+
+  /* Agent dot on the rail */
+  .activity .agent-dot { position: absolute; left: -16px; top: 14px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: white; border: 2px solid white; box-shadow: 0 1px 4px rgba(80,50,90,0.10); color: var(--fg); }
+  .activity .agent-dot svg { width: 13px; height: 13px; }
+  .activity[data-agent="aristote"] .agent-dot { background: oklch(82% 0.04 280); color: oklch(32% 0.08 280); }
+  .activity[data-agent="remi"] .agent-dot     { background: oklch(86% 0.06 130); color: oklch(36% 0.08 140); }
+  .activity[data-agent="fran"] .agent-dot     { background: oklch(86% 0.06 50);  color: oklch(36% 0.08 40); }
+  .activity[data-agent="alfred"] .agent-dot   { background: oklch(86% 0.06 70);  color: oklch(36% 0.09 60); }
+  .activity[data-agent="meredith"] .agent-dot { background: oklch(86% 0.08 25);  color: oklch(40% 0.12 25); }
+
+  /* Top row */
+  .activity-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .activity-agent { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .activity-agent-name { font-size: 12.5px; font-weight: 600; color: var(--fg); letter-spacing: -0.005em; }
+  .activity-time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .activity-time::before { content: '·'; margin: 0 5px; color: var(--muted-2); }
+
+  /* Status pill */
+  .status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; padding: 3px 8px 3px 8px; border-radius: 999px; font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; }
+  .status-pill .pulse { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+  .status-pill.pending  { background: oklch(94% 0.03 280); color: oklch(46% 0.10 280); }
+  .status-pill.done     { background: oklch(94% 0.05 150); color: oklch(40% 0.10 150); }
+  .status-pill.ignored  { background: oklch(94% 0.005 320); color: var(--muted); }
+
+  /* Body */
+  .activity-title { font-size: 14.5px; line-height: 1.3; color: var(--fg); font-weight: 600; letter-spacing: -0.005em; margin: 4px 0 4px; text-wrap: pretty; }
+  .activity-desc { font-size: 12.5px; line-height: 1.45; color: var(--fg-soft); text-wrap: pretty; }
+  .activity-desc strong { color: var(--fg); font-weight: 600; }
+
+  /* Inline actions */
+  .activity-actions { display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(150,110,140,0.10); }
+  .pill-btn { flex: 1; padding: 8px 10px; border-radius: 11px; border: none; font-family: var(--font-body); font-size: 12.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: background 200ms, transform 200ms; min-height: 36px; }
+  .pill-btn:active { transform: scale(0.97); }
+  .pill-btn.approve { background: oklch(86% 0.06 150); color: oklch(34% 0.10 150); border: 1px solid oklch(80% 0.07 150); }
+  .pill-btn.approve:hover { background: oklch(89% 0.06 150); }
+  .pill-btn.approve svg { color: oklch(45% 0.13 150); }
+  .pill-btn.ignore { background: rgba(80,50,90,0.06); color: var(--fg-soft); }
+  .pill-btn.ignore:hover { background: rgba(80,50,90,0.12); }
+
+  /* Done/ignored row (small footer) */
+  .activity-footer { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 11px; color: var(--muted); }
+
+  /* Mini chat (consistent) */
+  .mini-chat { position: absolute; left: 22px; right: 22px; bottom: 106px; padding: 11px 14px; background: var(--glass-bg-strong); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-border); border-radius: 22px; box-shadow: var(--glass-shadow); display: flex; align-items: center; gap: 10px; z-index: 15; cursor: pointer; }
+  .mini-chat-orb { width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, oklch(88% 0.10 340) 0%, oklch(72% 0.13 340) 60%, oklch(60% 0.12 340) 100%); flex-shrink: 0; }
+  .mini-chat-text { flex: 1; font-size: 13px; color: var(--muted); font-family: var(--font-display); font-style: italic; }
+
+  /* Tabbar */
+  .tabbar { position: absolute; left: 12px; right: 12px; bottom: 24px; height: 70px; background: var(--glass-bg-strong); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-border); border-radius: 28px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 8px; box-shadow: 0 -2px 10px rgba(80, 50, 90, 0.08), 0 10px 30px -10px rgba(80, 50, 90, 0.15); z-index: 20; }
+  .tab { border: none; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--muted-2); cursor: pointer; font-family: var(--font-body); font-size: 10.5px; font-weight: 500; padding: 0; height: 100%; transition: color 200ms; min-height: 44px; }
+  .tab.active { color: var(--accent); }
+  .tab.active .tab-icon-wrap { background: rgba(150, 80, 110, 0.10); }
+  .tab-icon-wrap { width: 38px; height: 26px; border-radius: 999px; display: grid; place-items: center; transition: background 200ms; }
+  .bottom-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: linear-gradient(180deg, transparent 0%, oklch(94% 0.035 25 / 0.4) 60%, oklch(94% 0.04 25 / 0.7) 100%); pointer-events: none; z-index: 5; }
+
+  /* Toast */
+  .toast { position: absolute; left: 50%; bottom: 110px; transform: translate(-50%, 20px); background: var(--fg); color: white; padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 500; box-shadow: 0 10px 30px -8px rgba(0,0,0,0.3); z-index: 60; opacity: 0; pointer-events: none; transition: all 300ms cubic-bezier(0.22, 1, 0.36, 1); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* Entry anim */
+  .activity { animation: rise 380ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .activity.dimmed { animation: rise 380ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards, dim 240ms ease-out 360ms forwards; }
+  @keyframes dim { to { opacity: 0.55; } }
+</style>
+</head>
+<body>
+<div class="device">
+  <div class="screen">
+    <div class="island"></div>
+    <div class="status" aria-hidden="true">
+      <span>17:19</span>
+      <span class="status-right">
+        <svg width="18" height="11" viewBox="0 0 18 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="0.6"/><rect x="5" y="5" width="3" height="6" rx="0.6"/><rect x="10" y="2" width="3" height="9" rx="0.6"/><rect x="15" y="0" width="3" height="11" rx="0.6"/></svg>
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><path d="M8.5 11.2a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z"/><path d="M3.6 7.2a7 7 0 0 1 9.8 0l-1.3 1.4a5 5 0 0 0-7.2 0L3.6 7.2z"/><path d="M.6 4.4a11 11 0 0 1 15.8 0L15.1 5.8a9 9 0 0 0-13.2 0L.6 4.4z"/></svg>
+        <svg width="27" height="12" viewBox="0 0 27 12" fill="none"><rect x="0.5" y="0.5" width="23" height="11" rx="3" stroke="currentColor" stroke-opacity="0.55"/><rect x="2" y="2" width="20" height="8" rx="1.6" fill="currentColor"/><rect x="24" y="4" width="2" height="4" rx="0.8" fill="currentColor" fill-opacity="0.55"/></svg>
+      </span>
+    </div>
+
+    <div class="app">
+      <div class="header">
+        <button class="icon-btn" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <div class="brand"><span class="brand-mark">Village</span><span class="brand-sub">Famille B13</span></div>
+        <div class="header-actions">
+          <button class="icon-btn has-dot" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2.5a4 4 0 0 0-4 4v2.3c0 .6-.2 1.2-.5 1.7L3.4 12h11.2l-1.1-1.5c-.3-.5-.5-1.1-.5-1.7V6.5a4 4 0 0 0-4-4z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 14.2a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+          <button class="icon-btn" aria-label="Réglages"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="2.2" stroke="currentColor" stroke-width="1.4"/><path d="M14.5 9a5.4 5.4 0 0 0-.08-.92l1.45-1.1-1.5-2.6-1.7.6a5.5 5.5 0 0 0-1.6-.93L10.8 2.3h-3l-.27 1.75c-.6.22-1.13.53-1.6.93l-1.7-.6-1.5 2.6 1.45 1.1A5.4 5.4 0 0 0 3.5 9c0 .31.03.62.08.92l-1.45 1.1 1.5 2.6 1.7-.6c.47.4 1 .7 1.6.93l.27 1.75h3l.27-1.75c.6-.22 1.13-.53 1.6-.93l1.7.6 1.5-2.6-1.45-1.1c.05-.3.08-.61.08-.92z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" fill="none"/></svg></button>
+        </div>
+      </div>
+
+      <div class="page-head">
+        <h1 class="page-title"><em>Activité</em></h1>
+        <div class="page-sub">toutes les actions de vos agents</div>
+      </div>
+
+      <button class="pending-banner" id="pending-banner">
+        <span class="pending-num" id="pending-num">4</span>
+        <div class="pending-text">
+          <div class="pending-line1">propositions en attente</div>
+          <div class="pending-line2">cliquez pour ne voir que ces actions</div>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6.5 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <div class="filters" id="filters">
+        <button class="chip active" data-filter="all">Tous</button>
+        <button class="chip alfred" data-filter="alfred"><span class="chip-dot"></span>Alfred</button>
+        <button class="chip fran"   data-filter="fran"><span class="chip-dot"></span>Fran</button>
+        <button class="chip remi"   data-filter="remi"><span class="chip-dot"></span>Rémi</button>
+        <button class="chip aristote" data-filter="aristote"><span class="chip-dot"></span>Aristote</button>
+        <button class="chip meredith" data-filter="meredith"><span class="chip-dot"></span>Meredith</button>
+      </div>
+
+      <div id="feed"></div>
+
+      <div style="height: 60px;"></div>
+    </div>
+
+    <div class="bottom-fade" aria-hidden="true"></div>
+
+    <div class="toast" id="toast"><span id="toast-text">—</span></div>
+
+    <button class="mini-chat" aria-label="Demander à Alfred">
+      <span class="mini-chat-orb" aria-hidden="true"></span>
+      <span class="mini-chat-text">Demande à un agent…</span>
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="color: var(--muted)"><rect x="5.5" y="1.5" width="5" height="8" rx="2.2" stroke="currentColor" stroke-width="1.4"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12v2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+
+    <nav class="tabbar" aria-label="Navigation principale">
+      <button class="tab"><span class="tab-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 4l7 5.5V16a1 1 0 0 1-1 1h-3v-5H7v5H4a1 1 0 0 1-1-1V9.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span><span>Accueil</span></button>
+      <button class="tab"><span class="tab-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="4" y="3.5" width="12" height="13" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7 9l2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Tâches</span></button>
+      <button class="tab"><span class="tab-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="4.5" width="14" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M3 8h14M7 3v3M13 3v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span>Calendrier</span></button>
+      <button class="tab active" aria-current="page"><span class="tab-icon-wrap"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M3 11h3l2-6 4 10 2-4h3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Activité</span></button>
+    </nav>
+
+    <div class="home-indicator"></div>
+  </div>
+</div>
+
+<script>
+  // Agent pictograms (same vocabulary as the rest of the app)
+  const AGENT_ICONS = {
+    alfred:   '<svg viewBox="0 0 20 20" fill="none"><path d="M11.5 5.5a3 3 0 0 0-4 4l-5 5 1.5 1.5 5-5a3 3 0 0 0 4-4l-2 2-1.5-1.5 2-2z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    fran:     '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="11" r="6" stroke="currentColor" stroke-width="1.5"/><circle cx="4.5" cy="6" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="15.5" cy="6" r="2" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="10" r="0.8" fill="currentColor"/><circle cx="12" cy="10" r="0.8" fill="currentColor"/><path d="M8 13c.6.5 1.3.7 2 .7s1.4-.2 2-.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    remi:     '<svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="6" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M4 4l3 3M16 4l-3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    aristote: '<svg viewBox="0 0 20 20" fill="none"><path d="M3 7.5l7-3 7 3-7 3-7-3z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M6 9v3.5c0 1 1.8 2 4 2s4-1 4-2V9" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M17 7.5V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+    meredith: '<svg viewBox="0 0 20 20" fill="none"><path d="M10 16.5s-6-3.5-6-8a3.5 3.5 0 0 1 6-2.5A3.5 3.5 0 0 1 16 8.5c0 4.5-6 8-6 8z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7.5 9.5h2l1-2 1 3 1-1.5h1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  };
+  const AGENT_NAMES = {
+    alfred: 'Alfred', fran: 'Fran', remi: 'Rémi', aristote: 'Aristote', meredith: 'Meredith',
+  };
+
+  // Inject chip dots
+  document.querySelectorAll('.chip[data-filter] .chip-dot').forEach(dot => {
+    const agent = dot.parentElement.dataset.filter;
+    dot.innerHTML = AGENT_ICONS[agent] || '';
+  });
+
+  // Activity feed (Famille B13 — consistent with Tâches & Calendrier)
+  const FEED = [
+    {
+      group: "Hier · lundi 18 mai",
+      items: [
+        { id:'a1', agent:'meredith', status:'pending', when:'il y a 23 h',
+          title:"Rappel vaccin pour Lulu",
+          desc:"Le <strong>ROR</strong> arrive dans 3 jours. Je peux bloquer un créneau chez le Dr Lemaire si vous voulez." },
+        { id:'a2', agent:'aristote', status:'pending', when:'il y a 23 h',
+          title:"Préparation de la semaine de Lulu",
+          desc:"3 points à vérifier pour bien démarrer la semaine — cahier de liaison, équipement piscine, contrôle." },
+      ]
+    },
+    {
+      group: "Vendredi 15 mai",
+      items: [
+        { id:'a3', agent:'aristote', status:'done', when:'il y a 4 j',
+          title:"Bilan de la semaine de Lulu",
+          desc:"Belle semaine ! Toutes les activités réalisées avec régularité. RAS côté école." },
+        { id:'a4', agent:'remi', status:'pending', when:'il y a 4 j',
+          title:"Liste de courses prête",
+          desc:"6 articles, budget estimé <strong>33 €</strong> (limite fixée à 120 €). Tout est dans le budget." },
+      ]
+    },
+    {
+      group: "Jeudi 14 mai",
+      items: [
+        { id:'a5', agent:'remi', status:'done', when:'il y a 5 j',
+          title:"Menu validé — semaine 20",
+          desc:"7 dîners équilibrés · 72 € estimés · 4 légumes, 3 protéines." },
+      ]
+    },
+    {
+      group: "Mercredi 13 mai",
+      items: [
+        { id:'a6', agent:'fran', status:'done', when:'il y a 6 j',
+          title:"Baby-sitter trouvée pour samedi",
+          desc:"<strong>Léa</strong> est dispo samedi soir (19h30 → 23h30) pour garder Lulu. Confirmation par SMS." },
+      ]
+    },
+    {
+      group: "Mardi 12 mai",
+      items: [
+        { id:'a7', agent:'fran', status:'done', when:'il y a 7 j',
+          title:"Sac de danse préparé pour demain",
+          desc:"Sac de Lulu ajouté à votre checklist — chaussons, gourde, body de rechange." },
+        { id:'a8', agent:'remi', status:'ignored', when:'il y a 7 j',
+          title:"Menu express proposé",
+          desc:"3 jours, 0 article · plan minimaliste pour finir les restes." },
+      ]
+    },
+    {
+      group: "Lundi 11 mai",
+      items: [
+        { id:'a9', agent:'alfred', status:'done', when:'il y a 8 j',
+          title:"Récap hebdomadaire",
+          desc:"2 tâches administratives traitées cette semaine — assurance et caisse école." },
+        { id:'a10', agent:'aristote', status:'ignored', when:'il y a 8 j',
+          title:"Préparation de la semaine de Lulu",
+          desc:"3 points à vérifier — proposition déjà ignorée la semaine dernière." },
+      ]
+    },
+    {
+      group: "Dimanche 10 mai",
+      items: [
+        { id:'a11', agent:'aristote', status:'done', when:'il y a 9 j',
+          title:"Planning hebdo de Lulu",
+          desc:"2 sessions d'activités ludiques adaptées prévues — éveil musical mercredi, parc samedi." },
+        { id:'a12', agent:'remi', status:'ignored', when:'il y a 9 j',
+          title:"Plan repas express",
+          desc:"5 repas adaptés à votre temps (15 min). Proposition jugée trop répétitive." },
+      ]
+    },
+  ];
+
+  // State
+  let activeFilter = 'all';
+  let onlyPending = false;
+  const ACTIONS = {}; // id → 'approved' | 'ignored' (overrides initial status)
+
+  // ───────── Render ─────────
+  const feedEl = document.getElementById('feed');
+  function statusOf(item) { return ACTIONS[item.id] || item.status; }
+
+  function pillHtml(status) {
+    if (status === 'pending')  return '<span class="status-pill pending"><span class="pulse"></span>En attente</span>';
+    if (status === 'done' || status === 'approved') return '<span class="status-pill done">✓ Approuvée</span>';
+    if (status === 'ignored')  return '<span class="status-pill ignored">Ignorée</span>';
+    return '';
+  }
+
+  function activityHtml(item) {
+    const s = statusOf(item);
+    const a = AGENT_NAMES[item.agent];
+    const isPending = s === 'pending';
+    return `
+      <article class="activity ${(s === 'ignored' || s === 'done' || s === 'approved') ? 'dimmed' : ''}" data-agent="${item.agent}" data-id="${item.id}" data-status="${s}">
+        <span class="agent-dot">${AGENT_ICONS[item.agent]}</span>
+        <div class="activity-head">
+          <span class="activity-agent">
+            <span class="activity-agent-name">${a}</span>
+            <span class="activity-time">${item.when}</span>
+          </span>
+          ${pillHtml(s)}
+        </div>
+        <div class="activity-title">${item.title}</div>
+        <div class="activity-desc">${item.desc}</div>
+        ${isPending ? `
+          <div class="activity-actions">
+            <button class="pill-btn ignore" data-act="ignore">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M3 3l7 7M10 3l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Ignorer
+            </button>
+            <button class="pill-btn approve" data-act="approve">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2.5 6.5l2.6 2.6L11 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Approuver
+            </button>
+          </div>
+        ` : ''}
+      </article>`;
+  }
+
+  function render() {
+    let totalPending = 0;
+    let html = '';
+    FEED.forEach(g => {
+      const visible = g.items.filter(it => {
+        if (activeFilter !== 'all' && it.agent !== activeFilter) return false;
+        if (onlyPending && statusOf(it) !== 'pending') return false;
+        return true;
+      });
+      if (visible.length === 0) return;
+      html += `<div class="group-label"><span class="group-label-text">${g.group}</span><span class="group-label-rule"></span></div>`;
+      html += '<div class="timeline"><div class="timeline-rail"></div>';
+      html += visible.map(activityHtml).join('');
+      html += '</div>';
+    });
+    feedEl.innerHTML = html || `<div style="padding: 40px; text-align: center; color: var(--muted); font-family: var(--font-display); font-style: italic; font-size: 16px;">aucune activité à afficher</div>`;
+
+    // Count global pending
+    FEED.forEach(g => g.items.forEach(it => { if (statusOf(it) === 'pending') totalPending++; }));
+    document.getElementById('pending-num').textContent = totalPending;
+    document.getElementById('pending-banner').style.display = totalPending === 0 ? 'none' : '';
+
+    // Wire action buttons
+    feedEl.querySelectorAll('.pill-btn').forEach(b => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const card = b.closest('.activity');
+        const id = card.dataset.id;
+        const act = b.dataset.act;
+        if (act === 'approve') {
+          ACTIONS[id] = 'approved';
+          showToast('Action approuvée');
+        } else {
+          ACTIONS[id] = 'ignored';
+          showToast('Action ignorée');
+        }
+        render();
+      });
+    });
+  }
+
+  // ───────── Wiring ─────────
+  document.getElementById('filters').addEventListener('click', (e) => {
+    const c = e.target.closest('.chip[data-filter]');
+    if (!c) return;
+    document.querySelectorAll('.chip[data-filter]').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    activeFilter = c.dataset.filter;
+    onlyPending = false;
+    render();
+  });
+
+  document.getElementById('pending-banner').addEventListener('click', () => {
+    onlyPending = !onlyPending;
+    document.querySelectorAll('.chip[data-filter]').forEach(x => x.classList.remove('active'));
+    document.querySelector('.chip[data-filter="all"]').classList.add('active');
+    activeFilter = 'all';
+    render();
+    showToast(onlyPending ? "Filtre · en attente" : "Filtre · tout");
+  });
+
+  // Toast
+  let toastTimer;
+  function showToast(text) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-text').textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  }
+
+  // Tab switching
+  document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+  }));
+
+  render();
+</script>
+</body>
+</html>
