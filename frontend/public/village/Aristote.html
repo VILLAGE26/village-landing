@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aristote · Palais mental</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="village-system.jsx"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+// ════════════════════════════════════════════════════════════════════════
+// ARISTOTE — Palais mental "La salle de classe"
+// ════════════════════════════════════════════════════════════════════════
+// Métaphore : un tableau noir + un jeu de cartes. Hero "contrôles à venir",
+// tableau des matières avec niveau de maîtrise, flashcards inclinées des
+// contrôles à venir (par enfant), activités ludiques de la semaine.
+
+const V = window.VillageSystem;
+const { colors: C, radii: R, fonts: F, Phone, Card, AgentHeader, Scroll, RoomLabel, DeviceShell } = V;
+
+const AristoteV2 = () => {
+  const a = C.aristote;
+
+  // Tableau des matières (avec niveau de maîtrise estimé)
+  const subjects = [
+    { e: '🔢', n: 'Maths',     d: 'Divisions',     level: 0.70 },
+    { e: '📖', n: 'Français',  d: 'Conjugaison',   level: 0.55 },
+    { e: '🌍', n: 'Histoire',  d: 'Préhistoire',   level: 0.85 },
+    { e: '🧪', n: 'Sciences',  d: 'Le squelette',  level: 0.45 },
+  ];
+
+  // Contrôles à venir (flashcards inclinées)
+  const controls = [
+    { kid: 'Lulu', subj: 'Maths',    detail: 'Divisions à 2 chiffres', date: 'Jeu. 22 mai', emoji: '🔢', color: '#c47a9a' },
+    { kid: 'Lulu', subj: 'Français', detail: 'Dictée préparée',        date: 'Ven. 23 mai', emoji: '📖', color: '#c47a9a' },
+    { kid: 'Théo', subj: 'Sciences', detail: 'Le squelette humain',    date: 'Lun. 26 mai', emoji: '🧪', color: '#7a8bc4' },
+  ];
+
+  // Activités ludiques de la semaine
+  const activities = [
+    { e: '🎨', n: 'Atelier peinture',              who: 'Lulu',    when: 'Mer. après-midi' },
+    { e: '🎬', n: 'Documentaire sur les volcans',  who: 'Théo',    when: 'Sam. soir' },
+    { e: '🧩', n: 'Puzzle 500 pièces',             who: 'Famille', when: 'Dim.' },
+  ];
+
+  return (
+    <Phone agent="aristote">
+      <Scroll>
+        <AgentHeader agent="aristote" />
+
+        {/* ─── Hero : contrôles à venir ──────────────────────────────── */}
+        <div style={{ padding: '0 14px' }}>
+          <div style={{
+            background: `linear-gradient(140deg, ${a.tintBg}, rgba(255,255,255,0.6))`,
+            borderRadius: R.lg, padding: '14px 16px', border: `1px solid ${C.line}`,
+            display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end',
+          }}>
+            <div>
+              <div style={{
+                fontFamily: F.mono, fontSize: 10, letterSpacing: '0.14em',
+                color: a.tintDeep, fontWeight: 600,
+              }}>CETTE SEMAINE</div>
+              <div style={{
+                fontFamily: F.display, fontSize: 22, marginTop: 4,
+                color: C.ink, lineHeight: 1.1,
+              }}>3 contrôles<br />en approche</div>
+            </div>
+            <div style={{ fontSize: 56, lineHeight: 1, transform: 'rotate(-6deg)' }}>📚</div>
+          </div>
+        </div>
+
+        {/* ─── Tableau des matières ─────────────────────────────────── */}
+        <RoomLabel icon="📑" accent={a.tintDeep}>Tableau des matières</RoomLabel>
+        <div style={{ padding: '0 14px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          {subjects.map((s, i) => (
+            <Card key={i} padding={12}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{
+                  width: 30, height: 30, borderRadius: 8, background: a.tintBg,
+                  display: 'grid', placeItems: 'center', fontSize: 16,
+                }}>{s.e}</div>
+                <div>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: C.ink }}>{s.n}</div>
+                  <div style={{ fontSize: 10.5, color: C.muted, marginTop: 1 }}>{s.d}</div>
+                </div>
+              </div>
+              <div style={{
+                height: 4, background: 'rgba(0,0,0,0.06)', borderRadius: 999,
+                marginTop: 10, overflow: 'hidden',
+              }}>
+                <div style={{
+                  width: `${s.level * 100}%`, height: '100%', background: a.tintDeep,
+                }} />
+              </div>
+              <div style={{
+                fontSize: 10, color: C.muted, marginTop: 4, fontFamily: F.mono,
+              }}>{Math.round(s.level * 100)}% maîtrisé</div>
+            </Card>
+          ))}
+        </div>
+
+        {/* ─── Flashcards : contrôles à venir ──────────────────────── */}
+        <RoomLabel icon="🃏" accent={a.tintDeep}>Contrôles à venir</RoomLabel>
+        <div style={{ padding: '0 14px 4px', overflowX: 'auto' }}>
+          <div style={{ display: 'flex', gap: 12, paddingBottom: 6 }}>
+            {controls.map((c, i) => (
+              <div key={i} style={{
+                flex: '0 0 200px',
+                background: 'linear-gradient(160deg, white, rgba(255,255,255,0.7))',
+                borderRadius: R.lg, padding: 14,
+                border: `1px solid ${C.line}`,
+                boxShadow: '0 8px 18px -10px rgba(60,40,80,0.15)',
+                transform: i % 2 ? 'rotate(-0.6deg)' : 'rotate(0.4deg)',
+              }}>
+                <div style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 6,
+                  background: c.color, color: 'white', padding: '3px 8px',
+                  borderRadius: 999, fontSize: 10.5, fontWeight: 600,
+                }}>
+                  <span style={{
+                    width: 5, height: 5, borderRadius: 999, background: 'white',
+                  }} />
+                  {c.kid}
+                </div>
+                <div style={{ fontSize: 28, marginTop: 10 }}>{c.emoji}</div>
+                <div style={{
+                  fontFamily: F.display, fontSize: 18, color: C.ink,
+                  marginTop: 6, lineHeight: 1.15,
+                }}>{c.subj}</div>
+                <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 4 }}>{c.detail}</div>
+                <div style={{
+                  marginTop: 10, paddingTop: 10, borderTop: `1px solid ${C.lineSoft}`,
+                  display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                }}>
+                  <div style={{ fontSize: 11, color: C.muted, fontFamily: F.mono }}>{c.date}</div>
+                  <button style={{
+                    background: a.tintBg, color: a.tintDeep, border: 'none',
+                    padding: '4px 10px', borderRadius: 999, fontSize: 10.5, fontWeight: 600,
+                  }}>Réviser</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ─── Activités ludiques de la semaine ────────────────────── */}
+        <RoomLabel icon="🎲" accent={a.tintDeep}>Activités ludiques · cette semaine</RoomLabel>
+        <div style={{ padding: '0 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {activities.map((act, i) => (
+            <Card key={i} padding={12}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <div style={{
+                  width: 36, height: 36, borderRadius: R.md, background: a.tintBg,
+                  display: 'grid', placeItems: 'center', fontSize: 18,
+                }}>{act.e}</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 13, color: C.ink, fontWeight: 500 }}>{act.n}</div>
+                  <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>
+                    {act.who} · {act.when}
+                  </div>
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </Scroll>
+    </Phone>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <DeviceShell><AristoteV2 /></DeviceShell>
+);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rémi · Palais mental</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="village-system.jsx"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+// ════════════════════════════════════════════════════════════════════════
+// RÉMI — Palais mental "La cuisine"
+// ════════════════════════════════════════════════════════════════════════
+// Métaphore : un plan de travail. Menu de la semaine en cards par jour,
+// panier sous forme de checklist par catégorie (sans pictos), carrousel
+// de recettes avec popup détail + bouton copier.
+
+const V = window.VillageSystem;
+const { colors: C, radii: R, fonts: F, Phone, Icon, Card, Pill, AgentHeader, Scroll, RoomLabel, DeviceShell } = V;
+
+// ─── Données ─────────────────────────────────────────────────────────
+// Chaque repas est lié à une recette (recipeId) : le bouton 'Recette' sur la
+// card du jour ouvre le même popup que dans la carrousel des favorites.
+const meals = [
+  { day: 'Lundi',    icon: '🍝', name: 'Pâtes pesto courgettes', recipeId: 'pesto'  },
+  { day: 'Mardi',    icon: '🍗', name: 'Poulet rôti, riz',       recipeId: 'poulet' },
+  { day: 'Mercredi', icon: '🌮', name: 'Tacos bœuf maison',      recipeId: 'tacos'  },
+  { day: 'Jeudi',    icon: '🥗', name: 'Salade composée',        recipeId: 'salade' },
+  { day: 'Vendredi', icon: '🍕', name: 'Pizza maison',           recipeId: 'pizza'  },
+];
+
+// Panier groupé par catégorie (checklist, sans pictos par aliment)
+const basket = [
+  {
+    cat: 'Viandes & œufs',
+    items: [
+      { q: '2 cuisses', n: 'Poulet fermier' },
+      { q: '300 g',     n: 'Bœuf haché 5%' },
+      { q: '6 pièces',  n: 'Œufs bio' },
+    ],
+  },
+  {
+    cat: 'Féculents',
+    items: [
+      { q: '500 g',     n: 'Riz basmati' },
+      { q: '500 g',     n: 'Pâtes complètes' },
+    ],
+  },
+  {
+    cat: 'Légumes',
+    items: [
+      { q: '3 pièces',  n: 'Courgettes' },
+      { q: '4 pièces',  n: 'Tomates' },
+      { q: '1 botte',   n: 'Basilic frais' },
+    ],
+  },
+  {
+    cat: 'Crèmerie',
+    items: [
+      { q: '100 g',     n: 'Parmesan râpé' },
+      { q: '1 pot',     n: 'Crème fraîche' },
+    ],
+  },
+  {
+    cat: 'Pain',
+    items: [
+      { q: '1 unité',   n: 'Baguette tradition' },
+    ],
+  },
+];
+const basketTotalItems = basket.reduce((acc, c) => acc + c.items.length, 0);
+
+// Recettes (avec détails pour le popup)
+const recipes = [
+  {
+    id: 'pesto', e: '🍝', n: 'Pâtes pesto', faves: '★★★★★', time: 15, serves: 4,
+    ingredients: [
+      '400 g de pâtes',
+      '4 cuillères de pesto',
+      '50 g de parmesan râpé',
+      '2 courgettes',
+      '1 gousse d\'ail',
+      'Huile d\'olive, sel, poivre',
+    ],
+    steps: [
+      'Faire bouillir l\'eau salée et cuire les pâtes al dente.',
+      'Pendant ce temps, couper les courgettes en rondelles et les faire revenir à l\'huile.',
+      'Égoutter les pâtes en gardant un verre d\'eau de cuisson.',
+      'Mélanger pâtes, pesto, courgettes et un peu d\'eau de cuisson.',
+      'Servir avec le parmesan râpé sur le dessus.',
+    ],
+  },
+  {
+    id: 'curry', e: '🥘', n: 'Curry coco', faves: '★★★★☆', time: 30, serves: 4,
+    ingredients: [
+      '500 g de blancs de poulet',
+      '400 ml de lait de coco',
+      '1 oignon',
+      '2 cuillères de pâte de curry',
+      '300 g de riz basmati',
+      'Coriandre fraîche',
+    ],
+    steps: [
+      'Émincer l\'oignon et le faire revenir.',
+      'Ajouter le poulet coupé en morceaux et la pâte de curry.',
+      'Verser le lait de coco, laisser mijoter 15 minutes.',
+      'Pendant ce temps, cuire le riz.',
+      'Servir parsemé de coriandre fraîche.',
+    ],
+  },
+  {
+    id: 'bourg', e: '🍲', n: 'Bourguignon', faves: '★★★★★', time: 180, serves: 6,
+    ingredients: [
+      '1,2 kg de bœuf',
+      '75 cl de vin rouge',
+      '200 g de lardons',
+      '12 oignons grelots',
+      '4 carottes',
+      'Bouquet garni, ail, beurre, farine',
+    ],
+    steps: [
+      'Faire revenir le bœuf coupé en cubes dans une cocotte.',
+      'Ajouter les lardons, oignons, carottes en rondelles.',
+      'Saupoudrer de farine et bien remuer.',
+      'Verser le vin et l\'eau, ajouter le bouquet garni.',
+      'Laisser mijoter 2h30 à feu doux.',
+    ],
+  },
+  {
+    id: 'quiche', e: '🥧', n: 'Quiche', faves: '★★★☆☆', time: 45, serves: 6,
+    ingredients: [
+      '1 pâte brisée',
+      '3 œufs',
+      '200 ml de crème fraîche',
+      '150 g de lardons ou jambon',
+      '100 g de gruyère râpé',
+      'Sel, poivre, muscade',
+    ],
+    steps: [
+      'Préchauffer le four à 200°C.',
+      'Étaler la pâte dans un moule, piquer le fond.',
+      'Faire revenir les lardons sans matière grasse.',
+      'Battre œufs, crème, sel, poivre, muscade.',
+      'Garnir la pâte de lardons et gruyère, verser l\'appareil.',
+      'Cuire 30 minutes jusqu\'à ce que la quiche soit dorée.',
+    ],
+  },
+  {
+    id: 'poulet', e: '🍗', n: 'Poulet rôti, riz', faves: '★★★★☆', time: 25, serves: 4,
+    ingredients: [
+      '1 poulet fermier (1,5 kg) ou 4 cuisses',
+      '300 g de riz basmati',
+      '2 gousses d\'ail',
+      '2 branches de thym',
+      '40 g de beurre',
+      'Sel, poivre, paprika',
+    ],
+    steps: [
+      'Préchauffer le four à 200°C.',
+      'Glisser l\'ail et le thym à l\'intérieur du poulet, beurrer la peau.',
+      'Enfourner 50 minutes en arrosant toutes les 15 min.',
+      'Faire cuire le riz dans 2x son volume d\'eau salée, 12 min à couvert.',
+      'Découper le poulet et servir avec le jus.',
+    ],
+  },
+  {
+    id: 'tacos', e: '🌮', n: 'Tacos bœuf maison', faves: '★★★★☆', time: 20, serves: 4,
+    ingredients: [
+      '500 g de bœuf haché',
+      '8 tortillas de blé',
+      '1 oignon rouge',
+      '2 tomates',
+      'Cheddar râpé, salade, crème fraîche',
+      'Épices tex-mex (cumin, paprika, ail)',
+    ],
+    steps: [
+      'Émincer l\'oignon, le faire revenir à l\'huile.',
+      'Ajouter le bœuf haché et les épices, cuire 8 minutes.',
+      'Réchauffer les tortillas à sec dans une poêle.',
+      'Garnir : viande, salade, tomates, cheddar, crème.',
+      'Plier et servir immédiatement.',
+    ],
+  },
+  {
+    id: 'salade', e: '🥗', n: 'Salade composée', faves: '★★★☆☆', time: 10, serves: 4,
+    ingredients: [
+      '1 sachet de salade verte',
+      '4 œufs durs',
+      '200 g de jambon ou poulet',
+      '100 g de gruyère en dés',
+      '2 tomates, 1 concombre',
+      'Vinaigrette : huile d\'olive, moutarde, vinaigre',
+    ],
+    steps: [
+      'Laver et essorer la salade, la répartir dans les assiettes.',
+      'Cuire les œufs 9 minutes, les rafraîchir, les écaler.',
+      'Couper tomates, concombre, jambon et fromage en dés.',
+      'Dresser sur la salade, ajouter les œufs coupés en quartiers.',
+      'Arroser de vinaigrette au moment de servir.',
+    ],
+  },
+  {
+    id: 'pizza', e: '🍕', n: 'Pizza maison', faves: '★★★★★', time: 30, serves: 4,
+    ingredients: [
+      '1 pâte à pizza (ou maison)',
+      '200 g de coulis de tomate',
+      '200 g de mozzarella',
+      'Basilic frais',
+      'Garniture au choix : jambon, champignons, olives',
+      'Huile d\'olive, origan, sel',
+    ],
+    steps: [
+      'Préchauffer le four à 240°C (chaleur tournante).',
+      'Étaler la pâte, la déposer sur une plaque.',
+      'Tartiner de coulis, parsemer de mozzarella déchirée.',
+      'Ajouter la garniture, un filet d\'huile d\'olive, de l\'origan.',
+      'Cuire 10-12 minutes jusqu\'à ce que la croûte soit dorée.',
+      'Parsemer de basilic frais à la sortie du four.',
+    ],
+  },
+];
+
+// Lookup pour accéder à une recette par son id (utilisé par le menu de la
+// semaine pour ouvrir le même popup que la carrousel des favorites)
+const recipeById = Object.fromEntries(recipes.map(r => [r.id, r]));
+
+// ════════════════════════════════════════════════════════════════════════
+// Sous-composants
+// ════════════════════════════════════════════════════════════════════════
+
+// Ligne checklist (case + quantité + nom)
+const ChecklistRow = ({ q, n, checked, onToggle }) => (
+  <label style={{
+    display: 'grid', gridTemplateColumns: '22px 64px 1fr', alignItems: 'center',
+    gap: 10, padding: '8px 0', cursor: 'pointer',
+    borderTop: '1px solid rgba(60,40,55,0.06)',
+  }}>
+    <span style={{
+      width: 22, height: 22, borderRadius: 6,
+      border: checked ? `1.5px solid ${C.remi.tintDeep}` : '1.5px solid rgba(60,40,55,0.25)',
+      background: checked ? C.remi.tintDeep : 'rgba(255,255,255,0.7)',
+      display: 'grid', placeItems: 'center',
+      transition: 'all 180ms',
+    }}>
+      {checked && <Icon name="check" size={14} color="white" strokeWidth={2.4} />}
+    </span>
+    <span style={{
+      fontFamily: F.mono, fontSize: 11, color: C.muted, letterSpacing: '0.02em',
+    }}>{q}</span>
+    <span style={{
+      fontSize: 13.5, color: checked ? C.muted : C.ink,
+      textDecoration: checked ? 'line-through' : 'none',
+      transition: 'color 180ms',
+    }}>{n}</span>
+    <input type="checkbox" checked={checked} onChange={onToggle}
+           style={{ display: 'none' }} />
+  </label>
+);
+
+// Section checklist d'une catégorie
+const ChecklistCategory = ({ cat, items, checkedSet, onToggle, idx }) => (
+  <div style={{ marginTop: idx ? 14 : 0 }}>
+    <div style={{
+      display: 'flex', alignItems: 'baseline', justifyContent: 'space-between',
+      padding: '0 0 4px',
+    }}>
+      <div style={{
+        fontFamily: F.mono, fontSize: 10, letterSpacing: '0.12em',
+        color: C.remi.tintDeep, fontWeight: 600, textTransform: 'uppercase',
+      }}>{cat}</div>
+      <div style={{
+        fontSize: 10, color: C.mutedSoft, fontFamily: F.mono,
+      }}>{items.length}</div>
+    </div>
+    {items.map((it, i) => {
+      const key = `${cat}/${i}`;
+      return (
+        <ChecklistRow key={key} q={it.q} n={it.n}
+                      checked={checkedSet.has(key)}
+                      onToggle={() => onToggle(key)} />
+      );
+    })}
+  </div>
+);
+
+// Modal détail recette (centered sheet)
+const RecipeModal = ({ recipe, onClose }) => {
+  const [copied, setCopied] = React.useState(false);
+  const a = C.remi;
+
+  const onCopy = () => {
+    const text =
+      `${recipe.n}\n` +
+      `${recipe.time} min · ${recipe.serves} personnes\n\n` +
+      `Ingrédients :\n${recipe.ingredients.map(i => `· ${i}`).join('\n')}\n\n` +
+      `Préparation :\n${recipe.steps.map((s, i) => `${i + 1}. ${s}`).join('\n')}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <div style={{
+      position: 'absolute', inset: 0, zIndex: 50,
+      background: 'rgba(30, 14, 40, 0.42)',
+      backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      padding: 16,
+    }}
+         onClick={onClose}>
+      <div onClick={e => e.stopPropagation()} style={{
+        width: '100%', maxWidth: 360, maxHeight: '85%',
+        background: 'rgba(255,255,255,0.92)',
+        backdropFilter: 'blur(40px) saturate(180%)', WebkitBackdropFilter: 'blur(40px) saturate(180%)',
+        border: '1px solid rgba(255,255,255,0.85)', borderRadius: 28,
+        boxShadow: '0 -10px 40px -10px rgba(60,30,80,0.30), 0 -2px 10px rgba(80,50,90,0.06)',
+        display: 'flex', flexDirection: 'column', overflow: 'hidden',
+      }}>
+        {/* Header */}
+        <div style={{
+          padding: '16px 20px 12px', display: 'flex', alignItems: 'flex-start', gap: 12,
+          borderBottom: '1px solid rgba(60,40,55,0.08)',
+        }}>
+          <div style={{
+            width: 44, height: 44, borderRadius: 12, background: a.tintBg,
+            display: 'grid', placeItems: 'center', fontSize: 22, flexShrink: 0,
+          }}>{recipe.e}</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{
+              fontFamily: F.display, fontStyle: 'italic', fontSize: 24,
+              color: C.ink, lineHeight: 1.1, letterSpacing: '-0.01em',
+            }}>{recipe.n}</div>
+            <div style={{
+              display: 'flex', gap: 10, marginTop: 4,
+              fontSize: 11, color: C.muted, fontFamily: F.mono,
+            }}>
+              <span><Icon name="clock" size={10} strokeWidth={1.8}
+                          color={C.muted} /> {recipe.time} min</span>
+              <span>·</span>
+              <span>{recipe.serves} pers.</span>
+              <span>·</span>
+              <span style={{ color: '#d4a850' }}>{recipe.faves}</span>
+            </div>
+          </div>
+          <button onClick={onClose} style={{
+            width: 32, height: 32, borderRadius: 999,
+            background: 'rgba(60,40,55,0.08)', border: 'none',
+            color: C.inkSoft, cursor: 'pointer',
+            display: 'grid', placeItems: 'center',
+          }} aria-label="Fermer">
+            <Icon name="x" size={14} strokeWidth={2} />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '14px 20px' }}>
+          <div style={{
+            fontFamily: F.mono, fontSize: 10, letterSpacing: '0.12em',
+            color: a.tintDeep, fontWeight: 600, textTransform: 'uppercase',
+            marginBottom: 8,
+          }}>Ingrédients</div>
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0, marginBottom: 18 }}>
+            {recipe.ingredients.map((ing, i) => (
+              <li key={i} style={{
+                fontSize: 13, color: C.inkSoft, padding: '5px 0',
+                borderTop: i ? '1px solid rgba(60,40,55,0.06)' : 'none',
+                display: 'flex', alignItems: 'center', gap: 8,
+              }}>
+                <span style={{
+                  width: 5, height: 5, borderRadius: 999, background: a.tintDeep,
+                  flexShrink: 0,
+                }} />
+                {ing}
+              </li>
+            ))}
+          </ul>
+
+          <div style={{
+            fontFamily: F.mono, fontSize: 10, letterSpacing: '0.12em',
+            color: a.tintDeep, fontWeight: 600, textTransform: 'uppercase',
+            marginBottom: 8,
+          }}>Préparation</div>
+          <ol style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+            {recipe.steps.map((step, i) => (
+              <li key={i} style={{
+                display: 'flex', gap: 10, padding: '7px 0',
+                borderTop: i ? '1px solid rgba(60,40,55,0.06)' : 'none',
+              }}>
+                <span style={{
+                  width: 22, height: 22, borderRadius: 999,
+                  background: a.tintBg, color: a.tintDeep,
+                  fontSize: 11, fontWeight: 700, fontFamily: F.mono,
+                  display: 'grid', placeItems: 'center', flexShrink: 0,
+                }}>{i + 1}</span>
+                <span style={{ fontSize: 13, color: C.ink, lineHeight: 1.5, flex: 1 }}>{step}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        {/* Footer */}
+        <div style={{
+          padding: '12px 16px 16px', display: 'flex', gap: 8,
+          borderTop: '1px solid rgba(60,40,55,0.08)',
+        }}>
+          <button onClick={onCopy} style={{
+            flex: 1, background: a.tintDeep, color: 'white', border: 'none',
+            padding: '11px 16px', borderRadius: 999, fontSize: 13.5, fontWeight: 600,
+            cursor: 'pointer', display: 'inline-flex', alignItems: 'center',
+            justifyContent: 'center', gap: 6, transition: 'background 200ms',
+          }}>
+            <Icon name="check" size={14} color="white" strokeWidth={2} />
+            {copied ? 'Copié !' : 'Copier'}
+          </button>
+          <button onClick={onClose} style={{
+            background: 'rgba(60,40,55,0.06)', color: C.inkSoft, border: 'none',
+            padding: '11px 16px', borderRadius: 999, fontSize: 13, fontWeight: 500,
+            cursor: 'pointer',
+          }}>Fermer</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ════════════════════════════════════════════════════════════════════════
+// PAGE
+// ════════════════════════════════════════════════════════════════════════
+const RemiV2 = () => {
+  const a = C.remi;
+  const [checked, setChecked] = React.useState(new Set());
+  const [openRecipe, setOpenRecipe] = React.useState(null);
+  const [copiedList, setCopiedList] = React.useState(false);
+
+  const toggle = (key) => {
+    setChecked(prev => {
+      const n = new Set(prev);
+      n.has(key) ? n.delete(key) : n.add(key);
+      return n;
+    });
+  };
+
+  const onCopyList = () => {
+    const text = basket.map(c =>
+      `${c.cat}\n` + c.items.map(i => `· ${i.q} — ${i.n}`).join('\n')
+    ).join('\n\n');
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    setCopiedList(true);
+    setTimeout(() => setCopiedList(false), 1800);
+  };
+
+  return (
+    <Phone agent="remi">
+      <Scroll>
+        <AgentHeader agent="remi" />
+
+        {/* ─── Bandeau résumé semaine + budget ───────────────────────── */}
+        <div style={{ padding: '0 18px' }}>
+          <div style={{
+            background: `linear-gradient(140deg, ${a.tintBg}, rgba(255,255,255,0.55))`,
+            borderRadius: R.lg, padding: 14,
+            border: '1px solid rgba(255,255,255,0.7)',
+            backdropFilter: 'blur(24px) saturate(170%)',
+            display: 'flex', alignItems: 'center', gap: 14,
+          }}>
+            <div style={{ flex: 1 }}>
+              <div style={{
+                fontFamily: F.mono, fontSize: 10, letterSpacing: '0.14em',
+                color: a.tintDeep, fontWeight: 600,
+              }}>SEMAINE 21</div>
+              <div style={{
+                fontFamily: F.display, fontSize: 22, marginTop: 4,
+                color: C.ink, lineHeight: 1.05,
+              }}>5 dîners planifiés</div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontFamily: F.display, fontSize: 26, color: a.tintDeep }}>72€</div>
+              <div style={{ fontSize: 10.5, color: C.muted }}>budget courses</div>
+            </div>
+          </div>
+        </div>
+
+        {/* ─── Menu de la semaine ────────────────────────────────────── */}
+        <RoomLabel icon="📅" accent={a.tintDeep}>Menu de la semaine</RoomLabel>
+        <div style={{ padding: '0 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {meals.map((m, i) => (
+            <Card key={i} padding={0}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12 }}>
+                <div style={{
+                  width: 42, height: 42, borderRadius: R.md, background: a.tintBg,
+                  fontSize: 22, display: 'grid', placeItems: 'center', flexShrink: 0,
+                }}>{m.icon}</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{
+                    fontFamily: F.mono, fontSize: 10, letterSpacing: '0.10em',
+                    color: C.muted, textTransform: 'uppercase',
+                  }}>{m.day}</div>
+                  <div style={{ fontSize: 14, color: C.ink, marginTop: 2 }}>{m.name}</div>
+                </div>
+                {/* Bouton Recette : ouvre le m\u00eame popup que le carrousel des favorites */}
+                <button onClick={() => setOpenRecipe(recipeById[m.recipeId])} style={{
+                  background: a.tintBg, color: a.tintDeep,
+                  border: '1px solid rgba(255,255,255,0.7)',
+                  padding: '6px 10px', borderRadius: 999,
+                  fontSize: 11.5, fontWeight: 600, cursor: 'pointer',
+                  display: 'inline-flex', alignItems: 'center', gap: 5, flexShrink: 0,
+                }}>
+                  <Icon name="book" size={12} color={a.tintDeep} strokeWidth={1.8} />
+                  Recette
+                </button>
+              </div>
+            </Card>
+          ))}
+          <button style={{
+            padding: '10px 0', background: 'transparent',
+            border: '1px dashed rgba(60,40,55,0.20)', borderRadius: R.md,
+            fontSize: 12, color: a.tintDeep, fontWeight: 500,
+          }}>+ Sam. et Dim. : à planifier</button>
+        </div>
+
+        {/* ─── Panier en checklist par catégorie ─────────────────────── */}
+        <RoomLabel icon="🛒" accent={a.tintDeep}>
+          Mon panier · {basketTotalItems} articles · 33€
+        </RoomLabel>
+        <div style={{ padding: '0 18px' }}>
+          <Card padding={14}>
+            {basket.map((c, idx) => (
+              <ChecklistCategory key={c.cat} cat={c.cat} items={c.items}
+                                 checkedSet={checked} onToggle={toggle} idx={idx} />
+            ))}
+            <div style={{ display: 'flex', gap: 8, marginTop: 14 }}>
+              <button onClick={onCopyList}
+                      style={{
+                flex: 1, background: a.tintDeep, color: 'white', border: 'none',
+                padding: '11px 0', borderRadius: 999, fontSize: 13, fontWeight: 600,
+                cursor: 'pointer', display: 'inline-flex', alignItems: 'center',
+                justifyContent: 'center', gap: 6,
+              }}>
+                <Icon name="check" size={13} color="white" strokeWidth={2} />
+                {copiedList ? 'Liste copiée !' : 'Copier la liste'}
+              </button>
+              <button style={{
+                background: 'rgba(255,255,255,0.7)',
+                border: '1px solid rgba(255,255,255,0.85)',
+                padding: '11px 14px', borderRadius: 999, fontSize: 13, color: C.ink,
+                cursor: 'pointer', fontWeight: 500,
+              }}>+ Ajouter</button>
+            </div>
+          </Card>
+        </div>
+
+        {/* ─── Recettes favorites — chaque carte ouvre un popup ───── */}
+        <RoomLabel icon="📖" accent={a.tintDeep}>Recettes favorites</RoomLabel>
+        <div style={{ padding: '0 18px 4px', overflowX: 'auto' }}>
+          <div style={{ display: 'flex', gap: 10, paddingBottom: 6 }}>
+            {recipes.map((r) => (
+              <div key={r.id} style={{
+                flex: '0 0 132px',
+                background: 'rgba(255,255,255,0.55)', borderRadius: R.md,
+                padding: 12, border: '1px solid rgba(255,255,255,0.7)',
+                backdropFilter: 'blur(24px) saturate(170%)',
+                display: 'flex', flexDirection: 'column',
+              }}>
+                <div style={{ fontSize: 30, lineHeight: 1 }}>{r.e}</div>
+                <div style={{
+                  fontSize: 13, fontWeight: 500, color: C.ink, marginTop: 8,
+                  lineHeight: 1.15,
+                }}>{r.n}</div>
+                <div style={{
+                  fontSize: 10, color: '#d4a850', marginTop: 4, letterSpacing: '0.05em',
+                }}>{r.faves}</div>
+                <button onClick={() => setOpenRecipe(r)} style={{
+                  marginTop: 10,
+                  background: a.tintBg, color: a.tintDeep,
+                  border: '1px solid rgba(255,255,255,0.7)',
+                  padding: '6px 10px', borderRadius: 999,
+                  fontSize: 11.5, fontWeight: 600, cursor: 'pointer',
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                  gap: 5,
+                }}>
+                  <Icon name="book" size={12} color={a.tintDeep} strokeWidth={1.8} />
+                  Recette
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Scroll>
+
+      {/* Popup détail recette */}
+      {openRecipe && (
+        <RecipeModal recipe={openRecipe} onClose={() => setOpenRecipe(null)} />
+      )}
+    </Phone>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <DeviceShell><RemiV2 /></DeviceShell>
+);
+</script>
+
+</body>
+</html>

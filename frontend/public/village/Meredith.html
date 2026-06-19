@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meredith · Palais mental</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="village-system.jsx"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+// ════════════════════════════════════════════════════════════════════════
+// MEREDITH — Palais mental "Le cabinet médical"
+// ════════════════════════════════════════════════════════════════════════
+// Métaphore : un cabinet ordonné. Prochain rendez-vous en hero, carnet
+// de santé famille en bento 2×2, trousse de secours en bento mosaïque
+// avec alerte stock, rappels santé actionnables.
+
+const V = window.VillageSystem;
+const { colors: C, radii: R, fonts: F, Phone, Card, Pill, Bullet, AgentHeader, Scroll, RoomLabel, DeviceShell } = V;
+
+const MeredithV2 = () => {
+  const a = C.meredith;
+
+  // Carnet de santé par membre — prochain événement
+  const family = [
+    { name: 'Lulu', age: 8,  next: 'Vaccin DTP',      when: '12 juin',   e: '👧' },
+    { name: 'Théo', age: 11, next: 'Visite annuelle', when: '4 juillet', e: '🧒' },
+    { name: 'Jane', age: 38, next: 'Ophtalmo',        when: '22 mai',    e: '👩‍💼' },
+    { name: 'Marc', age: 41, next: '—',               when: 'à jour',    e: '👨‍💻' },
+  ];
+
+  return (
+    <Phone agent="meredith">
+      <Scroll>
+        <AgentHeader agent="meredith" />
+
+        {/* ─── Hero : prochain RV ────────────────────────────────────── */}
+        <div style={{ padding: '0 14px' }}>
+          <div style={{
+            background: `linear-gradient(140deg, ${a.tintBg}, rgba(255,255,255,0.6))`,
+            borderRadius: R.lg, padding: 14, border: `1px solid ${C.line}`,
+            display: 'flex', alignItems: 'center', gap: 12,
+          }}>
+            <div style={{
+              width: 48, height: 48, borderRadius: 999, background: 'white',
+              display: 'grid', placeItems: 'center', fontSize: 22,
+              boxShadow: `inset 0 0 0 2px ${a.tintDeep}`, color: a.tintDeep,
+            }}>🩺</div>
+            <div style={{ flex: 1 }}>
+              <div style={{
+                fontFamily: F.mono, fontSize: 10, letterSpacing: '0.14em',
+                color: a.tintDeep, fontWeight: 600,
+              }}>PROCHAIN RV</div>
+              <div style={{
+                fontFamily: F.display, fontSize: 20, color: C.ink,
+                lineHeight: 1.1, marginTop: 2,
+              }}>Ophtalmo Jane · jeu. 22 mai</div>
+              <div style={{ fontSize: 11.5, color: C.muted, marginTop: 3 }}>
+                Dr Levêque · Cabinet du Parc · 14:30
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ─── Carnet de santé famille — bento 2×2 ─────────────────── */}
+        <RoomLabel icon="📋" accent={a.tintDeep}>Carnet de santé · famille</RoomLabel>
+        <div style={{ padding: '0 14px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          {family.map((m, i) => (
+            <div key={i} style={{
+              background: C.surface, borderRadius: R.lg, padding: 12,
+              border: `1px solid ${C.line}`,
+              display: 'flex', flexDirection: 'column',
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontSize: 22 }}>{m.e}</span>
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: C.ink }}>{m.name}</div>
+                  <div style={{ fontSize: 10.5, color: C.muted }}>{m.age} ans</div>
+                </div>
+              </div>
+              <div style={{
+                marginTop: 10, padding: '8px 10px', borderRadius: R.sm,
+                background: m.next === '—' ? 'rgba(91,143,122,0.10)' : 'rgba(255,255,255,0.55)',
+                border: `1px solid ${C.lineSoft}`,
+              }}>
+                <div style={{
+                  fontSize: 9.5, color: C.muted, fontFamily: F.mono,
+                  letterSpacing: '0.05em', textTransform: 'uppercase',
+                }}>Prochain</div>
+                <div style={{
+                  fontSize: 11.5, color: C.ink, marginTop: 2, fontWeight: 500,
+                }}>{m.next}</div>
+                <div style={{ fontSize: 10, color: C.muted, marginTop: 1 }}>{m.when}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* ─── Trousse de secours — bento mosaïque ─────────────────── */}
+        <RoomLabel icon="🧰" accent={a.tintDeep}>Trousse de secours</RoomLabel>
+        <div style={{ padding: '0 14px' }}>
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(12, 1fr)',
+            gridAutoRows: '70px',
+            gap: 8,
+          }}>
+            {/* Doliprane — grand */}
+            <div style={{
+              gridColumn: 'span 6', background: '#f5dde5', borderRadius: R.md,
+              padding: 12, border: `1px solid ${C.line}`,
+              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+            }}>
+              <div style={{ fontSize: 22 }}>💊</div>
+              <div>
+                <div style={{ fontSize: 12.5, color: C.ink, fontWeight: 600 }}>Doliprane</div>
+                <div style={{ fontSize: 10, color: C.muted }}>3 boîtes · exp. 03/2027</div>
+              </div>
+            </div>
+            {/* Pansements */}
+            <div style={{
+              gridColumn: 'span 3', background: '#e1e6f1', borderRadius: R.md,
+              padding: 10, border: `1px solid ${C.line}`,
+              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+            }}>
+              <div style={{ fontSize: 18 }}>🩹</div>
+              <div style={{ fontSize: 11, color: C.ink, fontWeight: 500 }}>Pansements</div>
+            </div>
+            {/* Thermomètre */}
+            <div style={{
+              gridColumn: 'span 3', background: '#f5e1cf', borderRadius: R.md,
+              padding: 10, border: `1px solid ${C.line}`,
+              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+            }}>
+              <div style={{ fontSize: 18 }}>🌡️</div>
+              <div style={{ fontSize: 11, color: C.ink, fontWeight: 500 }}>Thermomètre</div>
+            </div>
+            {/* Antiseptique — alerte stock */}
+            <div style={{
+              gridColumn: 'span 4', background: '#fbe2d2', borderRadius: R.md,
+              padding: 10, border: `1px solid ${C.warn}`,
+              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+            }}>
+              <div style={{
+                display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+              }}>
+                <div style={{ fontSize: 18 }}>🧴</div>
+                <Pill color={C.warn} bg="white" style={{ fontSize: 9, padding: '2px 6px' }}>à racheter</Pill>
+              </div>
+              <div style={{ fontSize: 11, color: C.ink, fontWeight: 500 }}>Antiseptique</div>
+            </div>
+            {/* Compresses */}
+            <div style={{
+              gridColumn: 'span 4', background: '#e9f1ec', borderRadius: R.md,
+              padding: 10, border: `1px solid ${C.line}`,
+              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+            }}>
+              <div style={{ fontSize: 18 }}>🩹</div>
+              <div style={{ fontSize: 11, color: C.ink, fontWeight: 500 }}>Compresses</div>
+            </div>
+            {/* Sérum phy */}
+            <div style={{
+              gridColumn: 'span 4', background: '#e8e0f1', borderRadius: R.md,
+              padding: 10, border: `1px solid ${C.line}`,
+              display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+            }}>
+              <div style={{ fontSize: 18 }}>💧</div>
+              <div style={{ fontSize: 11, color: C.ink, fontWeight: 500 }}>Sérum phy.</div>
+            </div>
+          </div>
+        </div>
+
+        {/* ─── Rappels santé ────────────────────────────────────────── */}
+        <RoomLabel icon="📞" accent={a.tintDeep}>Rappels santé</RoomLabel>
+        <div style={{ padding: '0 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <Card padding={12}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <Bullet color={C.warn} />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, color: C.ink }}>Prendre RDV pédiatre — visite annuelle Théo</div>
+                <div style={{ fontSize: 10.5, color: C.muted, marginTop: 2 }}>Avant le 4 juillet</div>
+              </div>
+              <button style={{
+                background: a.tintDeep, color: 'white', border: 'none',
+                padding: '6px 10px', borderRadius: 999, fontSize: 11, fontWeight: 600,
+              }}>Appeler</button>
+            </div>
+          </Card>
+          <Card padding={12}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <Bullet color={C.sage} />
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, color: C.ink }}>Renouveler ordonnance — antihistaminique</div>
+                <div style={{ fontSize: 10.5, color: C.muted, marginTop: 2 }}>Reste 1 semaine</div>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </Scroll>
+    </Phone>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <DeviceShell><MeredithV2 /></DeviceShell>
+);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fran · Palais mental</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="village-system.jsx"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+// ════════════════════════════════════════════════════════════════════════
+// FRAN — Palais mental "La grille de garde" · famille avec 2 enfants
+// ════════════════════════════════════════════════════════════════════════
+// Évolution pour une famille avec plusieurs enfants :
+//  · Bandeau "Aujourd'hui" empile une ligne par enfant (matin/aprem/soir)
+//  · Switcher Lulu / Théo : pilote le planning de la semaine + les activités
+//  · Fiche babysitter mentionne les deux enfants gardés
+//  · Activités séparées et propres à chaque enfant
+
+const V = window.VillageSystem;
+const { colors: C, radii: R, fonts: F, Phone, Icon, Card, AgentHeader, Scroll, RoomLabel, DeviceShell } = V;
+
+// ─── Données enfants ────────────────────────────────────────────────────
+const kids = {
+  lulu: {
+    name: 'Lulu', age: 8, color: 'oklch(62% 0.13 345)', initial: 'L', emoji: '👧',
+    today:   [ { p: 'Matin', who: 'Jane',   e: '👩‍💼', col: 'oklch(60% 0.09 240)' },
+               { p: 'Aprem', who: 'Centre', e: '🎈',   col: 'oklch(58% 0.10 150)' },
+               { p: 'Soir',  who: 'Jane',   e: '👩‍💼', col: 'oklch(60% 0.09 240)' } ],
+    week: [
+      { d: 'Lun', n: '19', items: [] },
+      { d: 'Mar', n: '20', today: true, items: [
+        { t: 'rdv',      e: '🦷', label: 'Dentiste',          when: '10:30',         note: 'Dr Martin · 6e' },
+      ]},
+      { d: 'Mer', n: '21', items: [
+        { t: 'activity', e: '💃', label: 'Danse',             when: '16:45',         note: 'Studio Marais' },
+      ]},
+      { d: 'Jeu', n: '22', items: [
+        { t: 'special',  e: '🎉', label: 'Anniv. de Mia',     when: '14:00 → 18:00', note: 'au parc Monceau' },
+      ]},
+      { d: 'Ven', n: '23', items: [] },
+      { d: 'Sam', n: '24', items: [
+        { t: 'activity', e: '🎨', label: 'Atelier peinture',  when: 'matin',         note: 'à la maison' },
+        { t: 'sitter',   e: '🧑‍🎓', label: 'Léa garde',          when: '19:30 → 23:30', note: 'avec Théo' },
+      ]},
+      { d: 'Dim', n: '25', items: [
+        { t: 'special',  e: '🌳', label: 'Pique-nique Buttes', when: 'midi',         note: 'sortie famille' },
+      ]},
+    ],
+    activities: [
+      { e: '💃', n: 'Danse',      where: 'Studio Marais',  next: 'mer. 20 mai · 16:45', freq: 'hebdo' },
+      { e: '🎨', n: 'Peinture',   where: 'Maison',          next: 'sam. 23 mai',         freq: 'libre' },
+    ],
+  },
+  theo: {
+    name: 'Théo', age: 11, color: 'oklch(60% 0.09 240)', initial: 'T', emoji: '🧒',
+    today:   [ { p: 'Matin', who: 'Jane',   e: '👩‍💼', col: 'oklch(60% 0.09 240)' },
+               { p: 'Aprem', who: 'Centre', e: '🎈',   col: 'oklch(58% 0.10 150)' },
+               { p: 'Soir',  who: 'Marc',   e: '👨‍💻', col: 'oklch(65% 0.10 70)' } ],
+    week: [
+      { d: 'Lun', n: '19', items: [
+        { t: 'activity', e: '🎸', label: 'Guitare',          when: '18:00',         note: 'Conservatoire' },
+      ]},
+      { d: 'Mar', n: '20', today: true, items: [
+        { t: 'activity', e: '⚽', label: 'Football',          when: '17:30',         note: 'Stade municipal' },
+      ]},
+      { d: 'Mer', n: '21', items: [] },
+      { d: 'Jeu', n: '22', items: [
+        { t: 'rdv',      e: '👓', label: 'Ophtalmo',          when: '15:00',         note: 'contrôle annuel' },
+      ]},
+      { d: 'Ven', n: '23', items: [] },
+      { d: 'Sam', n: '24', items: [
+        { t: 'special',  e: '🏟️', label: 'Match au stade',   when: '15:00',         note: 'avec Marc' },
+        { t: 'sitter',   e: '🧑‍🎓', label: 'Léa garde',          when: '19:30 → 23:30', note: 'avec Lulu' },
+      ]},
+      { d: 'Dim', n: '25', items: [
+        { t: 'special',  e: '🌳', label: 'Pique-nique Buttes', when: 'midi',         note: 'sortie famille' },
+      ]},
+    ],
+    activities: [
+      { e: '⚽', n: 'Football',     where: 'Stade municipal',  next: 'mer. 20 mai · 17:30', freq: 'hebdo' },
+      { e: '🎸', n: 'Guitare',      where: 'Conservatoire',    next: 'jeu. 21 mai · 18:00', freq: 'hebdo' },
+      { e: '📖', n: 'Bibliothèque', where: 'Médiathèque B13',  next: 'sam. 23 mai',         freq: 'libre' },
+    ],
+  },
+};
+
+// Types d'événements de la semaine
+const eventTypes = {
+  activity: { label: 'Activité', plural: 'Activités', col: 'oklch(58% 0.10 150)', bg: 'oklch(94% 0.04 150)' },
+  rdv:      { label: 'RDV',      plural: 'RDV',        col: 'oklch(58% 0.11 240)', bg: 'oklch(94% 0.04 240)' },
+  sitter:   { label: 'Garde',    plural: 'Gardes',     col: 'oklch(62% 0.13 345)', bg: 'oklch(95% 0.03 345)' },
+  special:  { label: 'Spécial',  plural: 'Spéciaux',   col: 'oklch(60% 0.13 60)',  bg: 'oklch(95% 0.04 70)'  },
+};
+
+// Palette des gardiens/lieux (pour la fiche babysitter)
+const palette = {
+  jane:    { c: 'oklch(60% 0.09 240)', n: 'Jane',    e: '👩‍💼' },
+  marc:    { c: 'oklch(65% 0.10 70)',  n: 'Marc',    e: '👨‍💻' },
+  lea:     { c: 'oklch(62% 0.13 345)', n: 'Léa',     e: '🧑‍🎓' },
+};
+
+// ════════════════════════════════════════════════════════════════════════
+// Petits sous-composants
+// ════════════════════════════════════════════════════════════════════════
+
+// Bandeau "Aujourd'hui" : ligne compacte par enfant
+const TodayBanner = () => {
+  const a = C.fran;
+  return (
+    <div style={{ padding: '0 18px' }}>
+      <div style={{
+        background: `linear-gradient(140deg, ${a.tintBg}, rgba(255,255,255,0.55))`,
+        borderRadius: R.lg, padding: '14px 14px 12px',
+        border: '1px solid rgba(255,255,255,0.7)',
+        backdropFilter: 'blur(24px) saturate(170%)',
+      }}>
+        <div style={{
+          fontFamily: F.mono, fontSize: 10, letterSpacing: '0.14em',
+          color: a.tintDeep, fontWeight: 600, marginBottom: 10,
+        }}>AUJOURD'HUI · MERCREDI 20</div>
+
+        {Object.entries(kids).map(([id, k], i) => (
+          <div key={id} style={{
+            display: 'grid', gridTemplateColumns: '70px 1fr 1fr 1fr', gap: 8,
+            alignItems: 'center',
+            paddingTop: i ? 10 : 0,
+            borderTop: i ? '1px solid rgba(255,255,255,0.4)' : 'none',
+            marginTop: i ? 6 : 0,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+              <div style={{
+                width: 26, height: 26, borderRadius: 999, background: k.color,
+                color: 'white', fontSize: 12, fontWeight: 700,
+                display: 'grid', placeItems: 'center',
+                boxShadow: '0 0 0 2px rgba(255,255,255,0.7)',
+              }}>{k.initial}</div>
+              <span style={{ fontSize: 12, fontWeight: 600, color: C.ink }}>{k.name}</span>
+            </div>
+            {k.today.map((s, idx) => (
+              <div key={idx} style={{
+                background: 'rgba(255,255,255,0.55)', borderRadius: 10,
+                padding: '6px 4px', textAlign: 'center',
+                border: '1px solid rgba(255,255,255,0.6)',
+              }}>
+                <div style={{ fontSize: 8.5, color: C.muted, fontFamily: F.mono, letterSpacing: '0.05em', textTransform: 'uppercase' }}>{s.p}</div>
+                <div style={{ fontSize: 14, marginTop: 2 }}>{s.e}</div>
+                <div style={{ fontSize: 9.5, fontWeight: 600, color: s.col, marginTop: 1 }}>{s.who}</div>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+// Switcher enfant (segmented control)
+const KidSwitcher = ({ value, onChange }) => (
+  <div style={{ padding: '0 18px' }}>
+    <div style={{
+      display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4,
+      padding: 4,
+      background: 'rgba(255,255,255,0.32)',
+      backdropFilter: 'blur(24px) saturate(170%)',
+      border: '1px solid rgba(255,255,255,0.7)',
+      borderRadius: 16,
+    }}>
+      {Object.entries(kids).map(([id, k]) => {
+        const active = id === value;
+        return (
+          <button key={id}
+            onClick={() => onChange(id)}
+            style={{
+              padding: '9px 0', border: 'none',
+              background: active ? C.ink : 'transparent',
+              color: active ? 'white' : C.muted,
+              borderRadius: 12, cursor: 'pointer',
+              display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7,
+              fontFamily: F.body, fontSize: 13, fontWeight: 500,
+              letterSpacing: '-0.005em',
+              transition: 'all 200ms',
+              boxShadow: active ? '0 2px 6px -2px rgba(0,0,0,0.18)' : 'none',
+            }}
+          >
+            <span style={{
+              width: 20, height: 20, borderRadius: 999, background: k.color,
+              color: 'white', fontSize: 10, fontWeight: 700,
+              display: 'grid', placeItems: 'center',
+              opacity: active ? 1 : 0.85,
+            }}>{k.initial}</span>
+            {k.name}
+            <span style={{
+              fontSize: 10, color: active ? 'rgba(255,255,255,0.7)' : C.mutedSoft,
+            }}>{k.age} ans</span>
+          </button>
+        );
+      })}
+    </div>
+  </div>
+);
+
+// Semaine combinée des deux enfants : fusionne les événements partagés,
+// tagge chaque événement avec les initiales des enfants concernés.
+function buildCombinedWeek() {
+  const byDay = new Map();
+  Object.entries(kids).forEach(([id, k]) => {
+    k.week.forEach(day => {
+      if (!byDay.has(day.n)) byDay.set(day.n, { d: day.d, n: day.n, today: !!day.today, items: [] });
+      const target = byDay.get(day.n);
+      day.items.forEach(it => {
+        // Fusionner si même label + même heure (événement partagé)
+        const dupe = target.items.find(x => x.label === it.label && x.when === it.when);
+        if (dupe) {
+          if (!dupe.kids.includes(id)) dupe.kids.push(id);
+          // Pour les gardes/spéciaux partagés, nettoyer la note "avec X"
+          if (dupe.kids.length === 2 && /^avec /i.test(dupe.note)) dupe.note = 'les deux';
+        } else {
+          target.items.push({ ...it, kids: [id] });
+        }
+      });
+    });
+  });
+  return Array.from(byDay.values());
+}
+
+// Petite pastille initiale enfant
+const KidChip = ({ id, size = 16 }) => {
+  const k = kids[id];
+  return (
+    <span style={{
+      width: size, height: size, borderRadius: 999, background: k.color,
+      color: 'white', fontSize: size * 0.55, fontWeight: 700,
+      display: 'grid', placeItems: 'center', flexShrink: 0,
+      boxShadow: '0 0 0 1.5px rgba(255,255,255,0.9)',
+    }}>{k.initial}</span>
+  );
+};
+
+// Semaine des enfants : événements hors-routine (activités, RDV, gardes, spéciaux)
+const WeekHighlights = () => {
+  const week = buildCombinedWeek();
+  const total = week.reduce((acc, d) => acc + d.items.length, 0);
+  const counts = week.reduce((acc, d) => {
+    d.items.forEach(it => { acc[it.t] = (acc[it.t] || 0) + 1; });
+    return acc;
+  }, {});
+
+  return (
+    <div style={{ padding: '0 18px' }}>
+      <Card padding={0}>
+        {/* Bandeau résumé */}
+        <div style={{
+          padding: '11px 14px 10px',
+          borderBottom: '1px solid rgba(60,40,55,0.07)',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+          gap: 8, flexWrap: 'wrap',
+        }}>
+          <div style={{
+            fontFamily: F.mono, fontSize: 10, letterSpacing: '0.10em',
+            color: C.muted, fontWeight: 600, textTransform: 'uppercase',
+          }}>{total} événements hors routine</div>
+          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+            {Object.entries(counts).map(([k, n]) => {
+              const e = eventTypes[k];
+              return (
+                <span key={k} style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 5,
+                  fontSize: 10.5, color: e.col, fontWeight: 600,
+                  background: e.bg, padding: '2px 8px', borderRadius: 999,
+                }}>
+                  <span style={{ width: 6, height: 6, borderRadius: 999, background: e.col }} />
+                  {n} {(n > 1 ? e.plural : e.label).toLowerCase()}
+                </span>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Liste des jours */}
+        <div>
+          {week.map((day, i) => {
+            const empty = day.items.length === 0;
+            return (
+              <div key={i} style={{
+                display: 'grid', gridTemplateColumns: '46px 1fr', gap: 12,
+                padding: '10px 14px',
+                borderTop: i ? '1px solid rgba(60,40,55,0.06)' : 'none',
+                background: day.today ? 'rgba(255,235,200,0.25)' : 'transparent',
+                alignItems: 'flex-start',
+              }}>
+                {/* Colonne jour */}
+                <div style={{
+                  display: 'flex', flexDirection: 'column', alignItems: 'center',
+                  paddingTop: 2,
+                }}>
+                  <div style={{
+                    fontSize: 9, fontFamily: F.mono, color: C.muted,
+                    letterSpacing: '0.08em', textTransform: 'uppercase',
+                  }}>{day.d}</div>
+                  <div style={{
+                    fontFamily: F.display, fontSize: 22, lineHeight: 1,
+                    color: day.today ? 'oklch(48% 0.13 60)' : (empty ? C.mutedSoft : C.ink),
+                    fontStyle: 'italic', marginTop: 1,
+                  }}>{day.n}</div>
+                  {day.today && (
+                    <div style={{
+                      fontSize: 8.5, fontFamily: F.mono, color: 'oklch(48% 0.13 60)',
+                      letterSpacing: '0.08em', fontWeight: 700, marginTop: 2,
+                    }}>• AUJ.</div>
+                  )}
+                </div>
+
+                {/* Colonne événements */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 5, minHeight: 30, justifyContent: empty ? 'center' : 'flex-start' }}>
+                  {empty ? (
+                    <div style={{
+                      fontSize: 11, color: C.mutedSoft, fontStyle: 'italic',
+                      fontFamily: F.display,
+                    }}>journée de routine</div>
+                  ) : day.items.map((it, idx) => {
+                    const e = eventTypes[it.t];
+                    return (
+                      <div key={idx} style={{
+                        display: 'grid', gridTemplateColumns: '28px 1fr auto', gap: 8,
+                        alignItems: 'center',
+                        background: e.bg,
+                        border: `1px solid ${e.col.replace('60%', '85%').replace('58%', '85%').replace('62%', '85%')}`,
+                        borderRadius: 10, padding: '6px 10px 6px 6px',
+                      }}>
+                        <div style={{
+                          width: 28, height: 28, borderRadius: 8,
+                          background: 'rgba(255,255,255,0.7)',
+                          display: 'grid', placeItems: 'center', fontSize: 14,
+                          border: '1px solid rgba(255,255,255,0.85)',
+                        }}>{it.e}</div>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <span style={{ fontSize: 12.5, color: C.ink, fontWeight: 600, letterSpacing: '-0.005em' }}>{it.label}</span>
+                            <span style={{ display: 'inline-flex', gap: -4 }}>
+                              {it.kids.map((kid, ki) => (
+                                <span key={kid} style={{ marginLeft: ki > 0 ? -5 : 0 }}>
+                                  <KidChip id={kid} size={15} />
+                                </span>
+                              ))}
+                            </span>
+                          </div>
+                          <div style={{ fontSize: 10.5, color: C.muted, marginTop: 1 }}>{it.note}</div>
+                        </div>
+                        <div style={{
+                          fontSize: 11, fontFamily: F.mono, color: e.col,
+                          fontWeight: 700, whiteSpace: 'nowrap',
+                        }}>{it.when}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+// Fiche babysitter (couvre les deux enfants)
+const BabysitterCard = () => {
+  const a = C.fran;
+  return (
+    <div style={{ padding: '0 18px' }}>
+      <Card padding={14}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{
+            width: 50, height: 50, borderRadius: 999, background: 'oklch(62% 0.13 345)',
+            color: 'white', fontSize: 22,
+            display: 'grid', placeItems: 'center', fontWeight: 600,
+          }}>L</div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: C.ink }}>Léa</div>
+            <div style={{ fontSize: 11.5, color: C.muted, marginTop: 2 }}>
+              19:30 → 23:30 · Confirmé par SMS
+            </div>
+            <div style={{ display: 'flex', gap: 4, marginTop: 6 }}>
+              {Object.entries(kids).map(([id, k]) => (
+                <span key={id} style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 4,
+                  background: 'rgba(255,255,255,0.6)', padding: '2px 7px 2px 4px',
+                  borderRadius: 999, fontSize: 10.5, color: C.inkSoft,
+                  border: '1px solid rgba(255,255,255,0.7)',
+                }}>
+                  <span style={{
+                    width: 14, height: 14, borderRadius: 999, background: k.color,
+                    color: 'white', fontSize: 8, fontWeight: 700,
+                    display: 'grid', placeItems: 'center',
+                  }}>{k.initial}</span>
+                  {k.name}
+                </span>
+              ))}
+            </div>
+          </div>
+          <button style={{
+            background: a.tintBg, color: a.tintDeep,
+            border: '1px solid rgba(255,255,255,0.7)',
+            padding: '7px 10px', borderRadius: 999,
+            fontSize: 11.5, fontWeight: 600,
+            display: 'inline-flex', alignItems: 'center', gap: 5,
+            cursor: 'pointer',
+          }}>
+            <Icon name="phone" size={12} color={a.tintDeep} />
+          </button>
+        </div>
+        <div style={{
+          marginTop: 12, paddingTop: 12,
+          borderTop: '1px solid rgba(60,40,55,0.08)',
+          display: 'flex', alignItems: 'center', gap: 10,
+        }}>
+          <Icon name="sparkle" size={14} color={a.tintDeep} />
+          <div style={{ fontSize: 11.5, color: C.inkSoft, lineHeight: 1.4 }}>
+            Checklist préparée : <strong style={{ color: C.ink }}>sac de danse Lulu</strong> + <strong style={{ color: C.ink }}>tenue foot Théo</strong>. 5 items à vérifier.
+          </div>
+        </div>
+      </Card>
+    </div>
+  );
+};
+
+// Activités combinées des deux enfants, avec pastille initiale
+const ActivityList = () => {
+  const combined = Object.entries(kids).flatMap(([id, k]) =>
+    k.activities.map(act => ({ ...act, kid: id }))
+  );
+  return (
+    <div style={{ padding: '0 18px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {combined.map((act, i) => (
+        <Card key={i} padding={12}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <div style={{
+              width: 38, height: 38, borderRadius: R.md, background: 'rgba(255,255,255,0.55)',
+              display: 'grid', placeItems: 'center', fontSize: 20,
+              border: '1px solid rgba(255,255,255,0.7)',
+              position: 'relative',
+            }}>
+              {act.e}
+              <div style={{
+                position: 'absolute', bottom: -3, right: -3,
+              }}>
+                <KidChip id={act.kid} size={16} />
+              </div>
+            </div>
+            <div style={{ flex: 1 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ fontSize: 13.5, color: C.ink, fontWeight: 500 }}>{act.n}</span>
+                {act.freq === 'hebdo' && (
+                  <span style={{
+                    fontSize: 9.5, color: C.muted, fontFamily: F.mono,
+                    background: 'rgba(255,255,255,0.6)', padding: '1px 6px',
+                    borderRadius: 999, letterSpacing: '0.04em',
+                  }}>HEBDO</span>
+                )}
+              </div>
+              <div style={{ fontSize: 11, color: C.muted, marginTop: 2 }}>
+                {act.where} · prochain : {act.next}
+              </div>
+            </div>
+            <Icon name="arrowLeft" size={14} color={C.mutedSoft}
+                  style={{ transform: 'rotate(180deg)' }} />
+          </div>
+        </Card>
+      ))}
+    </div>
+  );
+};
+
+// ════════════════════════════════════════════════════════════════════════
+// PAGE
+// ════════════════════════════════════════════════════════════════════════
+const FranV2 = () => {
+  const a = C.fran;
+
+  return (
+    <Phone agent="fran">
+      <Scroll>
+        <AgentHeader agent="fran" />
+
+        {/* ─── Aujourd'hui : une ligne par enfant ─── */}
+        <TodayBanner />
+
+        {/* ─── Semaine combinée des deux enfants ─── */}
+        <RoomLabel icon="📆" accent={a.tintDeep}>La semaine des enfants</RoomLabel>
+        <WeekHighlights />
+
+        {/* ─── Fiche babysitter (couvre les 2 enfants) ─── */}
+        <RoomLabel icon="↔️" accent={a.tintDeep}>Babysitter samedi soir</RoomLabel>
+        <BabysitterCard />
+
+        {/* ─── Activités des deux enfants ─── */}
+        <RoomLabel icon="🎨" accent={a.tintDeep}>Activités régulières</RoomLabel>
+        <ActivityList />
+      </Scroll>
+    </Phone>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <DeviceShell><FranV2 /></DeviceShell>
+);
+</script>
+
+</body>
+</html>

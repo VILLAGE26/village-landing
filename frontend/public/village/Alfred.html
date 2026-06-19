@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alfred · Palais mental</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="village-system.jsx"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+// ════════════════════════════════════════════════════════════════════════
+// ALFRED — Palais mental "Tableau de bord charge mentale"
+// ════════════════════════════════════════════════════════════════════════
+// Métaphore : un tableau de bord domestique où chaque membre porte
+// visiblement sa part. Jauge globale + ventilation par personne + actions
+// à assigner + suggestion de rééquilibrage.
+
+const V = window.VillageSystem;
+const { colors: C, radii: R, fonts: F, Phone, Icon, Card, Bullet, AgentHeader, Scroll, RoomLabel, DeviceShell } = V;
+
+const AlfredV2 = () => {
+  const a = C.alfred;
+
+  // Ventilation hebdomadaire par membre de famille
+  const members = [
+    { id: 'jane',  name: 'Jane',        initial: 'J', color: '#7a8bc4', total: 14, done: 9 },
+    { id: 'marc',  name: 'Marc',        initial: 'M', color: '#d18a4a', total: 8,  done: 6 },
+    { id: 'mamie', name: 'Mamie',       initial: 'L', color: '#8a6dc4', total: 3,  done: 2 },
+    { id: 'nous',  name: 'À assigner',  initial: '?', color: '#a39daa', total: 5,  done: 0 },
+  ];
+
+  return (
+    <Phone agent="alfred">
+      <Scroll>
+        <AgentHeader agent="alfred" />
+
+        {/* ─── Jauge charge mentale globale ─────────────────────────── */}
+        <div style={{ padding: '0 14px' }}>
+          <div style={{
+            background: `linear-gradient(140deg, ${a.tintBg}, rgba(255,255,255,0.6))`,
+            borderRadius: R.lg, padding: 16, border: `1px solid ${C.line}`,
+            position: 'relative', overflow: 'hidden',
+          }}>
+            <div style={{
+              fontFamily: F.mono, fontSize: 10, letterSpacing: '0.14em',
+              color: a.tintDeep, textTransform: 'uppercase', fontWeight: 600,
+            }}>Charge mentale · cette semaine</div>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 8 }}>
+              <div style={{ fontFamily: F.display, fontSize: 38, lineHeight: 1, color: C.ink }}>17</div>
+              <div style={{ fontSize: 14, color: C.muted }}>/ 30 tâches portées</div>
+            </div>
+            {/* Barre cumulée par personne */}
+            <div style={{
+              display: 'flex', height: 8, borderRadius: 999, overflow: 'hidden',
+              marginTop: 12, background: 'rgba(255,255,255,0.5)',
+            }}>
+              {members.map(m => (
+                <div key={m.id} style={{
+                  flex: m.total, background: m.color,
+                  opacity: m.id === 'nous' ? 0.35 : 1,
+                }} />
+              ))}
+            </div>
+            <div style={{
+              display: 'flex', justifyContent: 'space-between', marginTop: 8,
+              fontSize: 10.5, color: C.muted,
+            }}>
+              {members.map(m => (
+                <div key={m.id} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <span style={{ width: 6, height: 6, borderRadius: 999, background: m.color }} />
+                  {m.name} · {m.total}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* ─── Qui porte quoi — grille membres ──────────────────────── */}
+        <RoomLabel icon="👥" accent={a.tintDeep}>Qui porte quoi</RoomLabel>
+        <div style={{ padding: '0 14px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+          {members.map(m => (
+            <div key={m.id} style={{
+              background: C.surface, borderRadius: R.lg, padding: 12,
+              border: `1px solid ${C.line}`,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{
+                  width: 28, height: 28, borderRadius: 999, background: m.color,
+                  color: 'white', fontSize: 12, fontWeight: 600,
+                  display: 'grid', placeItems: 'center',
+                  opacity: m.id === 'nous' ? 0.5 : 1,
+                }}>{m.initial}</div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: C.ink }}>{m.name}</div>
+              </div>
+              <div style={{ fontSize: 11, color: C.muted, marginTop: 6 }}>
+                {m.done}/{m.total} faites
+              </div>
+              <div style={{
+                height: 4, background: 'rgba(0,0,0,0.05)', borderRadius: 999,
+                marginTop: 6, overflow: 'hidden',
+              }}>
+                <div style={{
+                  width: `${(m.done / m.total) * 100 || 0}%`,
+                  height: '100%', background: m.color,
+                }} />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* ─── Tâches à assigner ────────────────────────────────────── */}
+        <RoomLabel icon="📋" accent={a.tintDeep}>À assigner — 5 tâches en attente</RoomLabel>
+        <div style={{ padding: '0 14px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {[
+            { t: 'Prévoir emballages cadeaux',           d: '2j' },
+            { t: 'Confirmer présence Lulu — fêtes',      d: '4j' },
+            { t: 'Prévoir les cadeaux (budget, idées)',  d: '7j' },
+          ].map((it, i) => (
+            <Card key={i} padding={12}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <Icon name="drag" size={16} color={C.mutedSoft} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 13, color: C.ink }}>{it.t}</div>
+                  <div style={{ fontSize: 10.5, color: C.muted, marginTop: 2 }}>Dans {it.d}</div>
+                </div>
+                {/* Boutons d'assignation rapide en pile imbriquée */}
+                <div style={{ display: 'flex' }}>
+                  {['J', 'M', 'L'].map((n, idx) => (
+                    <button key={n} style={{
+                      width: 26, height: 26, borderRadius: 999,
+                      marginLeft: idx ? -8 : 0,
+                      background: ['#7a8bc4', '#d18a4a', '#8a6dc4'][idx],
+                      color: 'white', fontSize: 11, fontWeight: 600,
+                      border: '2px solid white', display: 'grid', placeItems: 'center',
+                      cursor: 'pointer',
+                    }}>{n}</button>
+                  ))}
+                </div>
+              </div>
+            </Card>
+          ))}
+        </div>
+
+        {/* ─── Suggestion d'Alfred ──────────────────────────────────── */}
+        <RoomLabel icon="💡" accent={a.tintDeep}>Suggestions d'Alfred</RoomLabel>
+        <div style={{ padding: '0 14px' }}>
+          <div style={{
+            background: 'rgba(255,255,255,0.5)', borderRadius: R.lg, padding: 14,
+            border: `1px dashed ${a.tint}`,
+          }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+              <span style={{ fontSize: 18 }}>🧮</span>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontSize: 13, color: C.ink, fontWeight: 500 }}>
+                  Jane porte 47% des tâches cette semaine.
+                </div>
+                <div style={{ fontSize: 12, color: C.inkSoft, marginTop: 4, lineHeight: 1.4 }}>
+                  Voulez-vous rééquilibrer ? Je peux proposer 3 transferts vers Marc.
+                </div>
+                <button style={{
+                  marginTop: 10, background: a.tintDeep, color: 'white',
+                  border: 'none', padding: '7px 12px', borderRadius: 999,
+                  fontSize: 12, fontWeight: 600,
+                }}>Voir les transferts</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Scroll>
+    </Phone>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <DeviceShell><AlfredV2 /></DeviceShell>
+);
+</script>
+
+</body>
+</html>
