@@ -61,6 +61,33 @@ let webpackConfig = {
 };
 
 webpackConfig.devServer = (devServerConfig) => {
+  // webpack-dev-server v5 compat: convert removed CRA lifecycle hooks
+  const onBefore = devServerConfig.onBeforeSetupMiddleware;
+  const onAfter = devServerConfig.onAfterSetupMiddleware;
+  if (onBefore || onAfter) {
+    delete devServerConfig.onBeforeSetupMiddleware;
+    delete devServerConfig.onAfterSetupMiddleware;
+    const prevSetup = devServerConfig.setupMiddlewares;
+    devServerConfig.setupMiddlewares = (middlewares, devServer) => {
+      if (onBefore) onBefore(devServer);
+      let result = middlewares;
+      if (prevSetup) result = prevSetup(result, devServer);
+      if (onAfter) onAfter(devServer);
+      return result;
+    };
+  }
+  // webpack-dev-server v5 compat: `https` -> `server`
+  if ("https" in devServerConfig) {
+    const https = devServerConfig.https;
+    delete devServerConfig.https;
+    if (https) {
+      devServerConfig.server = {
+        type: "https",
+        options: typeof https === "object" ? https : undefined,
+      };
+    }
+  }
+
   // Add health check endpoints if enabled
   if (config.enableHealthCheck && setupHealthEndpoints && healthPluginInstance) {
     const originalSetupMiddlewares = devServerConfig.setupMiddlewares;
