@@ -1,0 +1,125 @@
+{
+  "theme": "Light",
+  "archetype": "1 (Organic & Earthy / Warm & Optimistic)",
+  "color_palette": {
+    "backgrounds": {
+      "primary": "#FAFAF8",
+      "hero_sky": "#e9f5fb",
+      "glass": "rgba(250, 250, 248, 0.75)"
+    },
+    "brand": {
+      "green": "#3f8e6a",
+      "yellow": "#ffd166",
+      "sand": "#e0c084",
+      "text_dark": "#1B2E24",
+      "text_muted": "#4A5A52"
+    },
+    "agents": {
+      "alfred": "#5b86c4",
+      "remi": "#c98a4b",
+      "aristote": "#9b7ec9",
+      "fran": "#d98ab0",
+      "meredith": "#df6f4c"
+    }
+  },
+  "typography": {
+    "headings": {
+      "family": "Instrument Serif, serif",
+      "weight": "400",
+      "tracking": "tracking-tight",
+      "description": "Elegant serif, gives a storytelling editorial feel (Solance-inspired)"
+    },
+    "body": {
+      "family": "Inter, sans-serif",
+      "weight": "400",
+      "description": "Clean legibility for app descriptions"
+    },
+    "branding_buttons": {
+      "family": "Nunito, sans-serif",
+      "weight": "700",
+      "description": "Warm and rounded, replaces Baloo 2/Concert One as standard Google Font substitute"
+    },
+    "scale": {
+      "h1": "text-5xl sm:text-6xl md:text-7xl",
+      "h2": "text-4xl sm:text-5xl",
+      "h3": "text-2xl sm:text-3xl",
+      "body": "text-lg text-[#4A5A52]",
+      "eyebrow": "text-sm uppercase tracking-[0.2em] font-bold"
+    }
+  },
+  "spacing_and_radii": {
+    "section_padding": "py-24 md:py-32",
+    "card_padding": "p-8 md:p-12",
+    "border_radius": {
+      "card": "rounded-[2rem]",
+      "pill": "rounded-full",
+      "button": "rounded-full"
+    }
+  },
+  "motion_and_interactions": {
+    "smooth_scroll": "MUST use lenis (react-lenis) to emulate Solance fluidity and premium feel.",
+    "the_trail": {
+      "description": "Animated SVG 'sentier' running down the page.",
+      "mechanism": "Use framer-motion useScroll & useTransform tracking scrollYProgress on the main container. Map it to an SVG path's strokeDasharray and strokeDashoffset. A custom marker/dot should visibly follow the path."
+    },
+    "parallax": "Apply subtle y-axis translation (e.g., y: [20, -20] on scroll) on the village illustration and background elements to create depth.",
+    "staggered_reveals": "Sections fade up (opacity: 0->1, y: 40->0) with staggerChildren for list items (like the 'Comment ça marche' steps).",
+    "floating_elements": "Phone mockups and hero sun animate with infinite float: y: [0, -15, 0], transition: { repeat: Infinity, duration: 4, ease: 'easeInOut' }.",
+    "buttons": "Scale down 0.95 on tap, subtle shadow lift on hover."
+  },
+  "sections_layout": {
+    "1_Header": "Fixed to top. Glassmorphism background (backdrop-blur-xl bg-white/70). Logo (House + 'Village') on left, CTA button on right. Minimal padding (py-4).",
+    "2_Hero": "Background: #e9f5fb. Massive elegant H1. Breathing yellow sun SVG top right. Family illustration placed organically. CTA left. Floating scroll indicator (↓) at bottom.",
+    "3_Fresque": "Full-width wide horizontal band. Living village illustration. Overlapping elements. Subtle parallax left/right on scroll. H2 centered above it.",
+    "4_Intro_Features": "Centered eyebrow and H2. Introduces the 'Sentier' starting point.",
+    "5_Agent_Stops": "5 alternating sections (Left text/Right image, then Right text/Left image). The animated trail SVG visually connects them. Each stop uses the Agent's accent color for text highlights, pill backgrounds (bg-color/20 + text-color), and phone mockup glows.",
+    "6_How_it_works": "Grid layout. 3 numbered steps. Big typography for numbers. Staggered fade-in on scroll.",
+    "7_Final_CTA": "Centered content. Warm natural background (bg-[#3f8e6a] with white text). Big primary CTA button. 'Bêta gratuite' supporting text.",
+    "8_Footer": "Simple, clean, brand logo, minimal links, muted text color."
+  },
+  "image_urls": {
+    "hero_family": {
+      "url": "https://images.pexels.com/photos/32206234/pexels-photo-32206234.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Family enjoying time indoors. Use inside a soft rounded container or abstract mask."
+    },
+    "fresque_village": {
+      "url": "https://images.pexels.com/photos/37934038/pexels-photo-37934038.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Village houses landscape. Can be used as a texture or reference for the village section."
+    },
+    "agent_alfred": {
+      "url": "https://images.unsplash.com/photo-1579546928686-286c9fbde1ec",
+      "description": "Placeholder for Alfred's phone mockup or agent avatar"
+    },
+    "agent_remi": {
+      "url": "https://images.unsplash.com/photo-1533158388470-9a56699990c6",
+      "description": "Placeholder for Rémi's phone mockup or agent avatar"
+    },
+    "agent_aristote": {
+      "url": "https://images.unsplash.com/photo-1627037558426-c2d07beda3af",
+      "description": "Placeholder for Aristote's phone mockup or agent avatar"
+    },
+    "agent_fran": {
+      "url": "https://images.unsplash.com/photo-1643916861364-02e63ce3e52f",
+      "description": "Placeholder for Fran's phone mockup or agent avatar"
+    },
+    "agent_meredith": {
+      "url": "https://images.pexels.com/photos/3875141/pexels-photo-3875141.jpeg",
+      "description": "Placeholder for Meredith's phone mockup or agent avatar"
+    }
+  },
+  "component_instructions": {
+    "Sentier_SVG": "Create an SVG path that spans vertically down the container. Use framer-motion motion.path with style={{ pathLength: scrollYProgress }} to draw it as the user scrolls. Use the sand color (#e0c084) with stroke-width='4' stroke-dasharray='10 10' stroke-linecap='round'.",
+    "Phone_Mockup": "Use a rounded-[2.5rem] div with a thick white border, subtle shadow, and inner overflow-hidden to emulate a phone frame. Inside, layout the agent's feature content. Use motion.div with an infinite float animation.",
+    "Eyebrow_Pill": "Use inline-flex, rounded-full, px-4, py-1.5, text-sm, font-bold. Background should be a 15-20% opacity tint of the agent's specific color, text should be the solid agent color.",
+    "Buttons": "Primary CTA uses #3f8e6a (green) background with white text, font-family Nunito/sans, font-bold, rounded-full, px-8, py-4. Add a subtle shadow lift on hover."
+  },
+  "testing": "All interactive elements, buttons, nav links, and form inputs MUST have descriptive data-testid attributes (e.g., data-testid='cta-create-village-hero', data-testid='nav-logo', data-testid='agent-alfred-section').",
+  "tech_stack": [
+    "react",
+    "tailwindcss",
+    "framer-motion",
+    "@studio-freight/react-lenis",
+    "lucide-react"
+  ],
+  "general_rules": "Use .js files. No TypeScript (.tsx). Use purely valid Tailwind classes."
+}
