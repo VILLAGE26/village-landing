@@ -73,12 +73,12 @@
 }
 .v2-phone-frame iframe {
   position: absolute;
-  top: -28px;
-  left: -28px;
-  width: 470px;
+  top: -27.7px;
+  left: -13.85px;
+  width: 430px;
   height: 924px;
   border: 0;
-  transform: scale(0.692);
+  transform: scale(0.6923);
   transform-origin: top left;
 }
 
@@ -86,5 +86,5 @@
 
 @media (max-width: 768px) {
   .v2-phone-frame { width: 218px; height: 472px; border-radius: 31px; }
-  .v2-phone-frame iframe { top: -22px; left: -22px; transform: scale(0.56); }
+  .v2-phone-frame iframe { top: -22.36px; left: -11.18px; transform: scale(0.5589); }
 }
