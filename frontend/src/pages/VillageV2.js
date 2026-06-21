@@ -147,7 +147,7 @@ const AppPhone = ({ src, accent, title, className = "" }) => (
       style={{ background: `radial-gradient(circle at 50% 38%, ${accent}, transparent 70%)` }}
     />
     <div className="v2-phone-frame relative">
-      <iframe src={src} title={title} loading="lazy" scrolling="no" />
+      <iframe src={`${src}${src.includes("?") ? "&" : "?"}v=4`} title={title} loading="lazy" scrolling="no" />
     </div>
   </div>
 );

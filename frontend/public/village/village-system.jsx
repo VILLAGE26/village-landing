@@ -448,15 +448,6 @@ window.VillageSystem = (() => {
           transition: background 200ms;
         }
 
-        @media (max-width: 460px) {
-          body { padding: 0; min-height: 100dvh; display: block; background: black; }
-          .ds-device {
-            width: 100vw; height: 100dvh; border-radius: 0; padding: 0;
-            box-shadow: none;
-          }
-          .ds-device::before { display: none; }
-          .ds-screen { border-radius: 0; }
-        }
       `;
       document.head.appendChild(s);
     }, []);
