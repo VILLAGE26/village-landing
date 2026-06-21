@@ -296,7 +296,7 @@ window.VillageSystem = (() => {
           padding: 40px 20px;
         }
         .ds-device {
-          position: relative; width: 390px; height: 844px;
+          position: relative; box-sizing: border-box; width: 390px; height: 844px;
           border-radius: 56px; background: #0e0a14; padding: 12px;
           box-shadow:
             0 50px 100px -30px rgba(60,30,80,0.4),

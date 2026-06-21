@@ -302,9 +302,9 @@ const TroisTemps = () => {
                   transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <div
-                    className="mx-auto w-[72px] h-[72px] rounded-full grid place-items-center v2-serif text-3xl transition-all duration-500"
+                    className="relative z-10 mx-auto w-[72px] h-[72px] rounded-full grid place-items-center v2-serif text-3xl transition-all duration-500"
                     style={{
-                      background: on ? s.tint : "rgba(255,255,255,0.65)",
+                      background: on ? s.tint : "oklch(98% 0.008 320)",
                       color: on ? "white" : s.tintDeep,
                       border: "1px solid rgba(255,255,255,0.85)",
                       boxShadow: isActive ? `0 18px 36px -12px ${s.tint}` : "0 6px 18px -10px rgba(80,50,90,0.3)",
@@ -422,13 +422,13 @@ export default function VillageV2() {
 
           <Reveal delay={0.2} className="flex justify-center">
             <div className="relative mx-auto" style={{ width: 440, height: 600 }}>
-              <div className="absolute left-1/2 -translate-x-1/2 top-1 z-10 v2-float">
+              <div className="absolute left-1/2 -translate-x-[62%] top-1 z-10 v2-float">
                 <AppPhone src="/village/menu.html" accent="oklch(72% 0.10 320)" title="Village — l'app" />
               </div>
               <img
                 src="/village/assets/hero-family.png"
                 alt="Une famille — deux parents, un enfant et un bébé"
-                className="absolute left-1/2 -translate-x-1/2 bottom-0 z-20 w-[300px] sm:w-[340px] v2-float pointer-events-none"
+                className="absolute left-1/2 -translate-x-[28%] bottom-0 z-20 w-[300px] sm:w-[340px] v2-float pointer-events-none"
                 style={{ filter: "drop-shadow(-6px 18px 18px rgba(60,40,70,0.22))", animationDelay: "1.1s" }}
               />
             </div>
