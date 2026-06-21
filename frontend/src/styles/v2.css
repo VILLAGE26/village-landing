@@ -70,6 +70,9 @@
   border-radius: 39px;
   overflow: hidden;
   isolation: isolate;
+  -webkit-clip-path: inset(0 round 39px);
+  clip-path: inset(0 round 39px);
+  transform: translateZ(0);
 }
 .v2-phone-frame iframe {
   position: absolute;
@@ -85,6 +88,10 @@
 .v2-hide-scrollbar::-webkit-scrollbar { display: none; }
 
 @media (max-width: 768px) {
-  .v2-phone-frame { width: 218px; height: 472px; border-radius: 31px; }
+  .v2-phone-frame {
+    width: 218px; height: 472px; border-radius: 31px;
+    -webkit-clip-path: inset(0 round 31px);
+    clip-path: inset(0 round 31px);
+  }
   .v2-phone-frame iframe { top: -22.36px; left: -11.18px; transform: scale(0.5589); }
 }

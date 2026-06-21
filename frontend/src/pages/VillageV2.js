@@ -298,22 +298,22 @@ const TroisTemps = () => {
                   key={s.n}
                   className="relative text-center"
                   data-testid={`v2-step-${s.n}`}
-                  animate={{ opacity: isActive ? 1 : 0.42, scale: isActive ? 1 : 0.95 }}
+                  animate={{ scale: isActive ? 1 : 0.97 }}
                   transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                 >
                   <div
                     className="relative z-10 mx-auto w-[72px] h-[72px] rounded-full grid place-items-center v2-serif text-3xl transition-all duration-500"
                     style={{
-                      background: on ? s.tint : "oklch(98% 0.008 320)",
+                      background: on ? s.tint : "#ffffff",
                       color: on ? "white" : s.tintDeep,
-                      border: "1px solid rgba(255,255,255,0.85)",
-                      boxShadow: isActive ? `0 18px 36px -12px ${s.tint}` : "0 6px 18px -10px rgba(80,50,90,0.3)",
+                      border: "1px solid rgba(255,255,255,0.9)",
+                      boxShadow: isActive ? `0 18px 36px -12px ${s.tint}` : "0 6px 18px -10px rgba(80,50,90,0.22)",
                     }}
                   >
                     {s.n}
                   </div>
-                  <h3 className="v2-serif mt-6 text-2xl" style={{ color: "oklch(30% 0.025 320)" }}>{s.t}</h3>
-                  <p className="mt-2 mx-auto max-w-xs text-[15px] leading-relaxed" style={{ color: "oklch(45% 0.02 320)" }}>{s.d}</p>
+                  <motion.h3 className="v2-serif mt-6 text-2xl" animate={{ opacity: isActive ? 1 : 0.5 }} style={{ color: "oklch(30% 0.025 320)" }}>{s.t}</motion.h3>
+                  <motion.p className="mt-2 mx-auto max-w-xs text-[15px] leading-relaxed" animate={{ opacity: isActive ? 1 : 0.5 }} style={{ color: "oklch(45% 0.02 320)" }}>{s.d}</motion.p>
                 </motion.div>
               );
             })}
@@ -422,13 +422,13 @@ export default function VillageV2() {
 
           <Reveal delay={0.2} className="flex justify-center">
             <div className="relative mx-auto" style={{ width: 440, height: 600 }}>
-              <div className="absolute left-1/2 -translate-x-[62%] top-1 z-10 v2-float">
+              <div className="absolute left-1/2 -translate-x-[74%] top-1 z-10 v2-float">
                 <AppPhone src="/village/menu.html" accent="oklch(72% 0.10 320)" title="Village — l'app" />
               </div>
               <img
                 src="/village/assets/hero-family.png"
                 alt="Une famille — deux parents, un enfant et un bébé"
-                className="absolute left-1/2 -translate-x-[28%] bottom-0 z-20 w-[300px] sm:w-[340px] v2-float pointer-events-none"
+                className="absolute left-1/2 -translate-x-[12%] bottom-0 z-20 w-[300px] sm:w-[340px] v2-float pointer-events-none"
                 style={{ filter: "drop-shadow(-6px 18px 18px rgba(60,40,70,0.22))", animationDelay: "1.1s" }}
               />
             </div>
