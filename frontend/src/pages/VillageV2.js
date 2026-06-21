@@ -174,10 +174,55 @@ const CTAButton = ({ children, onClick, primary = true, testid }) => (
   </motion.button>
 );
 
-/* ── Pinned horizontal showcase of the 5 agents ── */
+/* ── Shared agent text block (identity + tagline + benefits) ── */
+const AgentInfo = ({ a, center = false }) => (
+  <div className={center ? "flex flex-col items-center text-center" : ""}>
+    <div className={`flex items-center gap-3 mb-5 ${center ? "justify-center" : ""}`}>
+      <span className="grid place-items-center w-12 h-12 rounded-2xl text-2xl" style={{ background: a.tintBg, border: "1px solid rgba(255,255,255,0.7)" }} aria-hidden>{a.emoji}</span>
+      <div className="text-left">
+        <div className="v2-serif-i text-3xl leading-none" style={{ color: a.tintDeep }}>{a.name}</div>
+        <div className="text-[11px] uppercase tracking-[0.16em] mt-1" style={{ color: "oklch(55% 0.02 320)" }}>{a.sub}</div>
+      </div>
+    </div>
+    <span className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.08em]" style={{ background: a.tintBg, color: a.tintDeep, border: "1px solid rgba(255,255,255,0.7)" }}>
+      <span className="h-2 w-2 rounded-full" style={{ background: a.tintDeep }} />
+      {a.metaphore}
+    </span>
+    <h3 className="v2-serif mt-4 text-3xl sm:text-4xl lg:text-5xl leading-[1.08]" style={{ color: "oklch(28% 0.025 320)" }}>
+      {a.tagline}
+    </h3>
+    <ul className={`mt-6 space-y-3.5 ${center ? "text-left" : ""}`}>
+      {a.benefits.map((b, i) => (
+        <li key={i} className="flex items-start gap-3 text-[15px]" style={{ color: "oklch(40% 0.022 320)" }}>
+          <span className="mt-2 h-2 w-2 rounded-full flex-shrink-0" style={{ background: a.tint }} />
+          {b}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+/* ── Vertical stack of agents (mobile / narrow preview) ── */
+const AgentsStack = () => (
+  <section id="compagnons" className="relative z-10 py-14 px-5 space-y-14">
+    {AGENTS.map((a) => (
+      <Reveal key={a.id}>
+        <div className="mx-auto max-w-sm rounded-[32px] p-6 v2-glass" style={{ background: a.tintBg }}>
+          <div className="flex justify-center mb-7">
+            <div className="v2-float"><AppPhone src={a.src} accent={a.tint} title={`Écran ${a.name}`} /></div>
+          </div>
+          <AgentInfo a={a} center />
+        </div>
+      </Reveal>
+    ))}
+  </section>
+);
+
+/* ── Pinned horizontal showcase of the 5 agents (desktop ≥1024px) ── */
 const AgentsRail = () => {
   const railRef = useRef(null);
   const [active, setActive] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(true);
   const { scrollYProgress } = useScroll({
     target: railRef,
     offset: ["start start", "end end"],
@@ -187,7 +232,16 @@ const AgentsRail = () => {
     const i = Math.min(AGENTS.length - 1, Math.max(0, Math.round(v * (AGENTS.length - 1))));
     if (i !== active) setActive(i);
   });
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
   const current = AGENTS[active];
+
+  if (!isDesktop) return <AgentsStack />;
 
   return (
     <section id="compagnons" ref={railRef} style={{ height: `${AGENTS.length * 100}vh` }} className="relative">
@@ -203,35 +257,9 @@ const AgentsRail = () => {
         <motion.div style={{ x }} className="flex h-full">
           {AGENTS.map((a) => (
             <div key={a.id} className="w-screen h-full flex-shrink-0 flex items-center">
-              <div className="w-full max-w-5xl mx-auto px-6 md:px-12 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
-                <div className="order-2 lg:order-1">
-                  <div className="flex items-center gap-3 mb-5">
-                    <span className="grid place-items-center w-12 h-12 rounded-2xl text-2xl" style={{ background: a.tintBg, border: "1px solid rgba(255,255,255,0.7)" }} aria-hidden>{a.emoji}</span>
-                    <div>
-                      <div className="v2-serif-i text-3xl leading-none" style={{ color: a.tintDeep }}>{a.name}</div>
-                      <div className="text-[11px] uppercase tracking-[0.16em] mt-1" style={{ color: "oklch(55% 0.02 320)" }}>{a.sub}</div>
-                    </div>
-                  </div>
-                  <span
-                    className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.08em]"
-                    style={{ background: a.tintBg, color: a.tintDeep, border: "1px solid rgba(255,255,255,0.7)" }}
-                  >
-                    <span className="h-2 w-2 rounded-full" style={{ background: a.tintDeep }} />
-                    {a.metaphore}
-                  </span>
-                  <h3 className="v2-serif mt-4 text-4xl sm:text-5xl leading-[1.05]" style={{ color: "oklch(28% 0.025 320)" }}>
-                    {a.tagline}
-                  </h3>
-                  <ul className="mt-6 space-y-3.5">
-                    {a.benefits.map((b, i) => (
-                      <li key={i} className="flex items-start gap-3 text-[15px]" style={{ color: "oklch(40% 0.022 320)" }}>
-                        <span className="mt-2 h-2 w-2 rounded-full flex-shrink-0" style={{ background: a.tint }} />
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="order-1 lg:order-2 flex justify-center">
+              <div className="w-full max-w-5xl mx-auto px-6 md:px-12 grid grid-cols-2 gap-12 items-center">
+                <div className="order-1"><AgentInfo a={a} /></div>
+                <div className="order-2 flex justify-center">
                   <div className="v2-float">
                     <AppPhone src={a.src} accent={a.tint} title={`Écran ${a.name}`} />
                   </div>
@@ -421,15 +449,13 @@ export default function VillageV2() {
           </div>
 
           <Reveal delay={0.2} className="flex justify-center">
-            <div className="relative mx-auto" style={{ width: 440, height: 600 }}>
-              <div className="absolute left-1/2 -translate-x-[74%] top-1 z-10 v2-float">
-                <AppPhone src="/village/menu.html" accent="oklch(72% 0.10 320)" title="Village — l'app" />
-              </div>
+            <div className="relative v2-float">
+              <AppPhone src="/village/menu.html" accent="oklch(72% 0.10 320)" title="Village — l'app" />
               <img
                 src="/village/assets/hero-family.png"
                 alt="Une famille — deux parents, un enfant et un bébé"
-                className="absolute left-1/2 -translate-x-[12%] bottom-0 z-20 w-[300px] sm:w-[340px] v2-float pointer-events-none"
-                style={{ filter: "drop-shadow(-6px 18px 18px rgba(60,40,70,0.22))", animationDelay: "1.1s" }}
+                className="absolute bottom-0 -right-16 sm:-right-24 z-20 w-[170px] sm:w-[220px] pointer-events-none"
+                style={{ filter: "drop-shadow(-6px 18px 18px rgba(60,40,70,0.22))" }}
               />
             </div>
           </Reveal>
