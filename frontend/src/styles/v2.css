@@ -65,24 +65,26 @@
 /* phone iframe (the app already renders an iPhone bezel via DeviceShell) */
 .v2-phone-frame {
   position: relative;
-  width: 330px;
-  height: 650px;
+  width: 270px;
+  height: 584px;
+  border-radius: 39px;
   overflow: hidden;
+  isolation: isolate;
 }
 .v2-phone-frame iframe {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: -28px;
+  left: -28px;
   width: 470px;
   height: 924px;
   border: 0;
-  transform: scale(0.702);
+  transform: scale(0.692);
   transform-origin: top left;
 }
 
 .v2-hide-scrollbar::-webkit-scrollbar { display: none; }
 
 @media (max-width: 768px) {
-  .v2-phone-frame { width: 280px; height: 552px; }
-  .v2-phone-frame iframe { transform: scale(0.5957); }
+  .v2-phone-frame { width: 218px; height: 472px; border-radius: 31px; }
+  .v2-phone-frame iframe { top: -22px; left: -22px; transform: scale(0.56); }
 }

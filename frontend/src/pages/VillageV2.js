@@ -7,7 +7,7 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import Lenis from "lenis";
-import { ArrowRight, ArrowDown, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowDown, Sparkles, Play } from "lucide-react";
 import "@/styles/v2.css";
 
 const LOGO_PATH =
@@ -146,7 +146,7 @@ const AppPhone = ({ src, accent, title, className = "" }) => (
       className="absolute -inset-8 rounded-[60px] blur-3xl opacity-50"
       style={{ background: `radial-gradient(circle at 50% 38%, ${accent}, transparent 70%)` }}
     />
-    <div className="v2-phone-frame relative rounded-[44px] overflow-hidden">
+    <div className="v2-phone-frame relative">
       <iframe src={src} title={title} loading="lazy" scrolling="no" />
     </div>
   </div>
@@ -329,7 +329,7 @@ export default function VillageV2() {
           <div>
             <Reveal>
               <span className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-[13px] font-semibold" style={{ background: SAGE_BG, color: SAGE, border: "1px solid rgba(255,255,255,0.7)" }}>
-                <Sparkles size={14} /> Allégeons la charge mentale, ensemble
+                <Sparkles size={14} /> Le quotidien d'un foyer, enfin partagé
               </span>
             </Reveal>
             <Reveal delay={0.08}>
@@ -360,14 +360,43 @@ export default function VillageV2() {
           </div>
 
           <Reveal delay={0.2} className="flex justify-center">
-            <div className="v2-float" style={{ transform: "rotate(3deg)" }}>
-              <AppPhone src="/village/menu.html" accent="oklch(70% 0.10 320)" title="Village — l'app" />
+            <div className="relative w-full max-w-[540px] mx-auto" style={{ height: 540 }}>
+              <div className="absolute right-0 sm:right-2 bottom-24 z-10 v2-float" style={{ transform: "rotate(4deg)" }}>
+                <AppPhone src="/village/menu.html" accent="oklch(72% 0.10 320)" title="Village — l'app" />
+              </div>
+              <img
+                src="/village/assets/hero-family.png"
+                alt="Une famille — deux parents, un enfant et un bébé"
+                className="absolute left-1/2 -translate-x-1/2 bottom-0 z-20 w-[440px] sm:w-[560px] v2-float pointer-events-none"
+                style={{ filter: "drop-shadow(-6px 18px 18px rgba(60,40,70,0.22))", animationDelay: "1.1s" }}
+              />
             </div>
           </Reveal>
         </div>
         <button onClick={() => scrollTo("#charge")} className="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-[11px] uppercase tracking-[0.2em]" style={{ color: SAGE }} aria-label="Défiler">
           le foyer <ArrowDown size={14} className="v2-chevron" />
         </button>
+      </section>
+
+      {/* ───────── NARRATIF (arc émotionnel) ───────── */}
+      <section className="relative z-10 py-24 md:py-32 px-6 md:px-12">
+        <div className="mx-auto max-w-3xl text-center space-y-1.5">
+          <Reveal>
+            <p className="v2-serif text-3xl sm:text-4xl leading-snug" style={{ color: "oklch(30% 0.05 150)" }}>
+              Il n'y a rien de plus précieux que son foyer.
+            </p>
+          </Reveal>
+          <Reveal delay={0.12}>
+            <p className="v2-serif text-3xl sm:text-4xl leading-snug" style={{ color: "oklch(30% 0.05 150)" }}>
+              Ni de plus beau qu'un village pour le faire grandir.
+            </p>
+          </Reveal>
+          <Reveal delay={0.24}>
+            <p className="v2-serif-i text-3xl sm:text-4xl leading-snug pt-2" style={{ color: "oklch(48% 0.10 25)" }}>
+              Mais nous n'avons pas toujours ce soutien.
+            </p>
+          </Reveal>
+        </div>
       </section>
 
       {/* ───────── CHARGE MENTALE ───────── */}
@@ -456,31 +485,55 @@ export default function VillageV2() {
         </div>
       </section>
 
-      {/* ───────── COMMENT ÇA MARCHE ───────── */}
+      {/* ───────── VIDÉO (placeholder) ───────── */}
+      <section id="video" className="relative z-10 py-20 md:py-28 px-6 md:px-12">
+        <div className="mx-auto max-w-5xl text-center">
+          <Reveal><span className="v2-serif-i text-xl" style={{ color: SAGE }}>En mouvement</span></Reveal>
+          <Reveal delay={0.08}>
+            <h2 className="v2-serif mt-3 text-4xl sm:text-5xl" style={{ color: "oklch(28% 0.03 320)" }}>
+              Village, en mouvement.
+            </h2>
+          </Reveal>
+          <Reveal delay={0.14}>
+            <div className="mt-10 relative rounded-[32px] overflow-hidden aspect-video v2-glass grid place-items-center" data-testid="v2-video-placeholder">
+              <div className="absolute inset-0" style={{ background: "radial-gradient(60% 80% at 50% 28%, oklch(90% 0.06 290), transparent), linear-gradient(160deg, oklch(94% 0.045 340), oklch(94% 0.05 70))" }} />
+              <motion.button
+                aria-label="Lire la vidéo"
+                data-testid="v2-video-play"
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.94 }}
+                className="relative w-20 h-20 rounded-full grid place-items-center"
+                style={{ background: SAGE, color: "white", boxShadow: "0 16px 32px -10px oklch(40% 0.10 150 / 0.6)" }}
+              >
+                <Play size={28} fill="white" />
+              </motion.button>
+              <span className="absolute bottom-4 right-5 text-[12px] font-medium" style={{ color: "oklch(52% 0.02 320)" }}>Vidéo à venir</span>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ───────── TROIS TEMPS ───────── */}
       <section className="relative z-10 py-24 md:py-28 px-6 md:px-12">
         <div className="mx-auto max-w-5xl">
           <Reveal>
-            <h2 className="v2-serif text-center text-4xl sm:text-5xl mb-14" style={{ color: "oklch(28% 0.03 320)" }}>
+            <h2 className="v2-serif text-center text-4xl sm:text-5xl mb-16" style={{ color: "oklch(28% 0.03 320)" }}>
               Votre village, en trois temps.
             </h2>
           </Reveal>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="relative grid md:grid-cols-3 gap-12 md:gap-8">
+            <div className="hidden md:block absolute top-9 left-[16%] right-[16%] h-px" style={{ background: "linear-gradient(90deg, transparent, oklch(56% 0.10 150 / 0.45), transparent)" }} />
             {[
               { n: "1", t: "Créez votre foyer", d: "Invitez votre co-parent, ajoutez vos enfants et vos proches. En quelques minutes, votre village existe." },
               { n: "2", t: "Choisissez vos compagnons", d: "Activez les agents qui vous parlent. Vous pourrez en ajouter ou en retirer quand vous voulez." },
               { n: "3", t: "Laissez-vous porter", d: "Village s'occupe du reste. Vous gardez votre énergie pour ce qui compte vraiment." },
             ].map((c, i) => (
-              <Reveal key={c.n} delay={i * 0.1}>
-                <div className="v2-glass rounded-[28px] p-8 h-full text-center">
-                  <div
-                    className="mx-auto mb-5 w-14 h-14 rounded-full grid place-items-center v2-serif text-2xl text-white"
-                    style={{ background: `linear-gradient(180deg, oklch(56% 0.10 150), ${SAGE})`, boxShadow: "0 10px 20px -8px oklch(45% 0.10 150 / 0.6)" }}
-                  >
-                    {c.n}
-                  </div>
-                  <h3 className="v2-serif text-2xl" style={{ color: "oklch(30% 0.025 320)" }}>{c.t}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed" style={{ color: "oklch(45% 0.02 320)" }}>{c.d}</p>
+              <Reveal key={c.n} delay={i * 0.12} className="relative text-center">
+                <div className="mx-auto w-[72px] h-[72px] rounded-full grid place-items-center v2-serif text-3xl v2-glass" style={{ color: SAGE }}>
+                  {c.n}
                 </div>
+                <h3 className="v2-serif mt-6 text-2xl" style={{ color: "oklch(30% 0.025 320)" }}>{c.t}</h3>
+                <p className="mt-2 mx-auto max-w-xs text-[15px] leading-relaxed" style={{ color: "oklch(45% 0.02 320)" }}>{c.d}</p>
               </Reveal>
             ))}
           </div>
