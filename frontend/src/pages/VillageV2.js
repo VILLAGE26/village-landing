@@ -199,32 +199,19 @@ const AgentsRail = () => {
         />
         <motion.div className="vs-blob v2-blob" style={{ width: 420, height: 420, top: "8%", left: "-6%", background: current.tint, opacity: 0.25, transition: "background 700ms ease" }} />
 
-        {/* progress header */}
-        <div className="absolute top-0 left-0 right-0 z-20 pt-7 px-6 md:px-12 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="text-2xl" aria-hidden>{current.emoji}</span>
-            <div>
-              <div className="v2-serif-i text-2xl leading-none" style={{ color: current.tintDeep }}>{current.name}</div>
-              <div className="text-[11px] uppercase tracking-[0.16em]" style={{ color: "oklch(55% 0.02 320)" }}>{current.sub}</div>
-            </div>
-          </div>
-          <div className="hidden sm:flex items-center gap-2">
-            {AGENTS.map((a, i) => (
-              <span
-                key={a.id}
-                className="h-2 rounded-full transition-all duration-500"
-                style={{ width: i === active ? 26 : 8, background: i === active ? a.tintDeep : "rgba(80,50,90,0.18)" }}
-              />
-            ))}
-          </div>
-        </div>
-
         {/* horizontal track */}
         <motion.div style={{ x }} className="flex h-full">
           {AGENTS.map((a) => (
             <div key={a.id} className="w-screen h-full flex-shrink-0 flex items-center">
-              <div className="w-full max-w-6xl mx-auto px-6 md:px-12 grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+              <div className="w-full max-w-5xl mx-auto px-6 md:px-12 grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
                 <div className="order-2 lg:order-1">
+                  <div className="flex items-center gap-3 mb-5">
+                    <span className="grid place-items-center w-12 h-12 rounded-2xl text-2xl" style={{ background: a.tintBg, border: "1px solid rgba(255,255,255,0.7)" }} aria-hidden>{a.emoji}</span>
+                    <div>
+                      <div className="v2-serif-i text-3xl leading-none" style={{ color: a.tintDeep }}>{a.name}</div>
+                      <div className="text-[11px] uppercase tracking-[0.16em] mt-1" style={{ color: "oklch(55% 0.02 320)" }}>{a.sub}</div>
+                    </div>
+                  </div>
                   <span
                     className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[12px] font-semibold uppercase tracking-[0.08em]"
                     style={{ background: a.tintBg, color: a.tintDeep, border: "1px solid rgba(255,255,255,0.7)" }}
@@ -232,10 +219,10 @@ const AgentsRail = () => {
                     <span className="h-2 w-2 rounded-full" style={{ background: a.tintDeep }} />
                     {a.metaphore}
                   </span>
-                  <h3 className="v2-serif mt-5 text-4xl sm:text-5xl leading-[1.05]" style={{ color: "oklch(28% 0.025 320)" }}>
+                  <h3 className="v2-serif mt-4 text-4xl sm:text-5xl leading-[1.05]" style={{ color: "oklch(28% 0.025 320)" }}>
                     {a.tagline}
                   </h3>
-                  <ul className="mt-7 space-y-3.5">
+                  <ul className="mt-6 space-y-3.5">
                     {a.benefits.map((b, i) => (
                       <li key={i} className="flex items-start gap-3 text-[15px]" style={{ color: "oklch(40% 0.022 320)" }}>
                         <span className="mt-2 h-2 w-2 rounded-full flex-shrink-0" style={{ background: a.tint }} />
@@ -254,9 +241,83 @@ const AgentsRail = () => {
           ))}
         </motion.div>
 
-        {/* scroll hint */}
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 text-[11px] uppercase tracking-[0.18em]" style={{ color: "oklch(55% 0.02 320)" }}>
-          continuez de défiler <ArrowDown size={13} className="v2-chevron" />
+        {/* progress dots + scroll hint */}
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-3">
+          <div className="flex items-center gap-2">
+            {AGENTS.map((a, i) => (
+              <span
+                key={a.id}
+                className="h-2 rounded-full transition-all duration-500"
+                style={{ width: i === active ? 26 : 8, background: i === active ? a.tintDeep : "rgba(80,50,90,0.18)" }}
+              />
+            ))}
+          </div>
+          <span className="flex items-center gap-2 text-[11px] uppercase tracking-[0.18em]" style={{ color: "oklch(55% 0.02 320)" }}>
+            continuez de défiler <ArrowDown size={13} className="v2-chevron" />
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+const STEPS = [
+  { n: "1", t: "Créez votre foyer", d: "Invitez votre co-parent, ajoutez vos enfants et vos proches. En quelques minutes, votre village existe.", tint: "oklch(60% 0.09 240)", tintDeep: "oklch(38% 0.10 240)", bg: "oklch(94% 0.04 240)" },
+  { n: "2", t: "Choisissez vos compagnons", d: "Activez les agents qui vous parlent. Vous pourrez en ajouter ou en retirer quand vous voulez.", tint: "oklch(62% 0.13 345)", tintDeep: "oklch(40% 0.13 345)", bg: "oklch(94% 0.06 345)" },
+  { n: "3", t: "Laissez-vous porter", d: "Village s'occupe du reste. Vous gardez votre énergie pour ce qui compte vraiment.", tint: "oklch(56% 0.10 150)", tintDeep: "oklch(40% 0.09 150)", bg: "oklch(94% 0.05 150)" },
+];
+
+/* ── Pinned, scroll-driven "trois temps" (steps light up 1→2→3) ── */
+const TroisTemps = () => {
+  const ref = useRef(null);
+  const [active, setActive] = useState(0);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const lineFill = useTransform(scrollYProgress, [0.06, 0.9], ["0%", "100%"]);
+  useMotionValueEvent(scrollYProgress, "change", (v) => {
+    const i = Math.min(2, Math.max(0, Math.floor(v * 3 + 0.18)));
+    if (i !== active) setActive(i);
+  });
+  const cur = STEPS[active];
+  return (
+    <section ref={ref} style={{ height: "300vh" }} className="relative z-10" data-testid="v2-trois-temps">
+      <div className="sticky top-0 h-screen flex items-center overflow-hidden">
+        <div className="absolute inset-0 transition-colors duration-[800ms]" style={{ background: cur.bg, opacity: 0.45 }} />
+        <div className="relative w-full mx-auto max-w-5xl px-6 md:px-12">
+          <h2 className="v2-serif text-center text-4xl sm:text-5xl mb-16" style={{ color: "oklch(28% 0.03 320)" }}>
+            Votre village, en trois temps.
+          </h2>
+          <div className="relative grid md:grid-cols-3 gap-12 md:gap-8">
+            <div className="hidden md:block absolute top-9 left-[16%] right-[16%] h-[3px] rounded-full overflow-hidden" style={{ background: "rgba(80,50,90,0.12)" }}>
+              <motion.div className="h-full rounded-full" style={{ width: lineFill, background: cur.tint, transition: "background 700ms ease" }} />
+            </div>
+            {STEPS.map((s, i) => {
+              const isActive = i === active;
+              const on = i <= active;
+              return (
+                <motion.div
+                  key={s.n}
+                  className="relative text-center"
+                  data-testid={`v2-step-${s.n}`}
+                  animate={{ opacity: isActive ? 1 : 0.42, scale: isActive ? 1 : 0.95 }}
+                  transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div
+                    className="mx-auto w-[72px] h-[72px] rounded-full grid place-items-center v2-serif text-3xl transition-all duration-500"
+                    style={{
+                      background: on ? s.tint : "rgba(255,255,255,0.65)",
+                      color: on ? "white" : s.tintDeep,
+                      border: "1px solid rgba(255,255,255,0.85)",
+                      boxShadow: isActive ? `0 18px 36px -12px ${s.tint}` : "0 6px 18px -10px rgba(80,50,90,0.3)",
+                    }}
+                  >
+                    {s.n}
+                  </div>
+                  <h3 className="v2-serif mt-6 text-2xl" style={{ color: "oklch(30% 0.025 320)" }}>{s.t}</h3>
+                  <p className="mt-2 mx-auto max-w-xs text-[15px] leading-relaxed" style={{ color: "oklch(45% 0.02 320)" }}>{s.d}</p>
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
@@ -360,14 +421,14 @@ export default function VillageV2() {
           </div>
 
           <Reveal delay={0.2} className="flex justify-center">
-            <div className="relative w-full max-w-[540px] mx-auto" style={{ height: 540 }}>
-              <div className="absolute right-0 sm:right-2 bottom-24 z-10 v2-float" style={{ transform: "rotate(4deg)" }}>
+            <div className="relative mx-auto" style={{ width: 440, height: 600 }}>
+              <div className="absolute left-1/2 -translate-x-1/2 top-1 z-10 v2-float">
                 <AppPhone src="/village/menu.html" accent="oklch(72% 0.10 320)" title="Village — l'app" />
               </div>
               <img
                 src="/village/assets/hero-family.png"
                 alt="Une famille — deux parents, un enfant et un bébé"
-                className="absolute left-1/2 -translate-x-1/2 bottom-0 z-20 w-[440px] sm:w-[560px] v2-float pointer-events-none"
+                className="absolute left-1/2 -translate-x-1/2 bottom-0 z-20 w-[300px] sm:w-[340px] v2-float pointer-events-none"
                 style={{ filter: "drop-shadow(-6px 18px 18px rgba(60,40,70,0.22))", animationDelay: "1.1s" }}
               />
             </div>
@@ -380,23 +441,24 @@ export default function VillageV2() {
 
       {/* ───────── NARRATIF (arc émotionnel) ───────── */}
       <section className="relative z-10 py-24 md:py-32 px-6 md:px-12">
-        <div className="mx-auto max-w-3xl text-center space-y-1.5">
-          <Reveal>
-            <p className="v2-serif text-3xl sm:text-4xl leading-snug" style={{ color: "oklch(30% 0.05 150)" }}>
+        <Reveal className="mx-auto max-w-3xl">
+          <div className="v2-glass relative overflow-hidden rounded-[40px] px-8 py-16 md:px-16 md:py-20 text-center">
+            <div aria-hidden className="absolute -top-10 -right-8 w-44 h-44 rounded-full" style={{ background: "radial-gradient(circle, oklch(90% 0.07 25), transparent 70%)", opacity: 0.7 }} />
+            <div aria-hidden className="absolute -bottom-12 -left-10 w-52 h-52 rounded-full" style={{ background: "radial-gradient(circle, oklch(90% 0.06 150), transparent 70%)", opacity: 0.6 }} />
+            <div className="relative flex justify-center mb-7" style={{ color: SAGE }}>
+              <Hut className="w-10 h-10" />
+            </div>
+            <p className="relative v2-serif text-3xl sm:text-4xl leading-snug" style={{ color: "oklch(30% 0.05 150)" }}>
               Il n'y a rien de plus précieux que son foyer.
             </p>
-          </Reveal>
-          <Reveal delay={0.12}>
-            <p className="v2-serif text-3xl sm:text-4xl leading-snug" style={{ color: "oklch(30% 0.05 150)" }}>
+            <p className="relative v2-serif text-3xl sm:text-4xl leading-snug mt-1.5" style={{ color: "oklch(30% 0.05 150)" }}>
               Ni de plus beau qu'un village pour le faire grandir.
             </p>
-          </Reveal>
-          <Reveal delay={0.24}>
-            <p className="v2-serif-i text-3xl sm:text-4xl leading-snug pt-2" style={{ color: "oklch(48% 0.10 25)" }}>
+            <p className="relative v2-serif-i text-3xl sm:text-4xl leading-snug mt-4" style={{ color: "oklch(48% 0.10 25)" }}>
               Mais nous n'avons pas toujours ce soutien.
             </p>
-          </Reveal>
-        </div>
+          </div>
+        </Reveal>
       </section>
 
       {/* ───────── CHARGE MENTALE ───────── */}
@@ -513,32 +575,8 @@ export default function VillageV2() {
         </div>
       </section>
 
-      {/* ───────── TROIS TEMPS ───────── */}
-      <section className="relative z-10 py-24 md:py-28 px-6 md:px-12">
-        <div className="mx-auto max-w-5xl">
-          <Reveal>
-            <h2 className="v2-serif text-center text-4xl sm:text-5xl mb-16" style={{ color: "oklch(28% 0.03 320)" }}>
-              Votre village, en trois temps.
-            </h2>
-          </Reveal>
-          <div className="relative grid md:grid-cols-3 gap-12 md:gap-8">
-            <div className="hidden md:block absolute top-9 left-[16%] right-[16%] h-px" style={{ background: "linear-gradient(90deg, transparent, oklch(56% 0.10 150 / 0.45), transparent)" }} />
-            {[
-              { n: "1", t: "Créez votre foyer", d: "Invitez votre co-parent, ajoutez vos enfants et vos proches. En quelques minutes, votre village existe." },
-              { n: "2", t: "Choisissez vos compagnons", d: "Activez les agents qui vous parlent. Vous pourrez en ajouter ou en retirer quand vous voulez." },
-              { n: "3", t: "Laissez-vous porter", d: "Village s'occupe du reste. Vous gardez votre énergie pour ce qui compte vraiment." },
-            ].map((c, i) => (
-              <Reveal key={c.n} delay={i * 0.12} className="relative text-center">
-                <div className="mx-auto w-[72px] h-[72px] rounded-full grid place-items-center v2-serif text-3xl v2-glass" style={{ color: SAGE }}>
-                  {c.n}
-                </div>
-                <h3 className="v2-serif mt-6 text-2xl" style={{ color: "oklch(30% 0.025 320)" }}>{c.t}</h3>
-                <p className="mt-2 mx-auto max-w-xs text-[15px] leading-relaxed" style={{ color: "oklch(45% 0.02 320)" }}>{c.d}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* ───────── TROIS TEMPS (animé au scroll) ───────── */}
+      <TroisTemps />
 
       {/* ───────── ESPRIT VILLAGE ───────── */}
       <section id="foyer" className="relative z-10 py-28 md:py-36 px-6 md:px-12">

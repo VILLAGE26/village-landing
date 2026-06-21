@@ -8,8 +8,9 @@ function App() {
     <div className="App">
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<VillageLanding />} />
+          <Route path="/" element={<VillageV2 />} />
           <Route path="/v2" element={<VillageV2 />} />
+          <Route path="/v1" element={<VillageLanding />} />
         </Routes>
       </BrowserRouter>
     </div>
